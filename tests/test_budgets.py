@@ -294,6 +294,58 @@ class SharedCounter(unittest.TestCase):
         self.assertEqual(self.answers("direct_spend_counts_for_tier"), ["ok", "ERR"])
 
 
+def hook_at(moment, caps=None):
+    """The callback at a fixed time, with the shipped accounts (or smaller caps) and no database."""
+    sys.path.insert(0, str(ROOT / "config"))
+    import account_budget
+    accounts = {name: dict(entry, max_budget=(caps or {}).get(name, entry["max_budget"])) for name, entry in RULES["accounts"].items()}
+    hook = account_budget.AccountBudget(accounts=accounts, clock=lambda: moment.timestamp(), id_accounts={})
+    hook._seeded = True
+    return hook
+
+
+@unittest.skipIf(Router is None, "litellm is only in the image")
+class VibePlansOutOfPaid(unittest.TestCase):
+    """A paid/ call never reaches the Vibe plan accounts, which serve only the Vibe CLI; a real Router, the upstream mocked."""
+
+    NOW = datetime.datetime(2026, 12, 1, 12, tzinfo=UTC)
+    ORDER = [("vibe-study", 1), ("vibe", 2), ("opencode-go", 3), ("vibe-study-api", 4), ("vibe-api", 5)]
+
+    def ask(self, hook, group="paid/m", failing=(), error="litellm.RateLimitError", routes=None):
+        import litellm
+        saved = litellm.callbacks
+        litellm.callbacks = [hook]
+        self.addCleanup(setattr, litellm, "callbacks", saved)
+        model_list = [{"model_name": group, "model_info": {"id": f"{group}:{account}", "account": account},
+                       "litellm_params": {"model": "openai/mock", "api_key": "k", "order": order, "cooldown_time": 3600,
+                                          "mock_response": error if account in failing else account}}
+                      for account, order in routes or self.ORDER]
+        # num_retries=2 as in config.yaml.
+        router = Router(model_list=model_list, num_retries=2, allowed_fails=0)
+        reply = asyncio.run(router.acompletion(model=group, messages=[{"role": "user", "content": "hi"}]))
+        return reply.choices[0].message.content
+
+    def test_a_paid_call_starts_at_opencode_go(self):
+        self.assertEqual(self.ask(hook_at(self.NOW)), "opencode-go")
+
+    def test_a_paid_call_falls_through_to_the_api_keys_and_never_to_a_plan(self):
+        accounts = [account for account, _ in self.ORDER]
+        for error in ("litellm.RateLimitError", "litellm.InternalServerError"):
+            for left in ("opencode-go", "vibe-study-api", "vibe-api"):
+                with self.subTest(error=error, left=left):
+                    self.assertEqual(self.ask(hook_at(self.NOW), failing=set(accounts) - {left}, error=error), left)
+
+    def test_a_call_only_a_plan_could_serve_fails(self):
+        with self.assertRaises(Exception):
+            self.ask(hook_at(self.NOW), failing={"opencode-go", "vibe-study-api", "vibe-api"})
+        with self.assertRaises(Exception):
+            self.ask(hook_at(self.NOW), routes=[("vibe-study", 1), ("vibe", 2)])
+
+    def test_routes_outside_paid_keep_the_vibe_plans(self):
+        for group in ("vibe/m", "vibe-study/m", "tier-vibe", "mistral-small"):
+            self.assertEqual(self.ask(hook_at(self.NOW), group=group), "vibe-study", group)
+
+
 def deployment(group, upstream, **extra):
     params = dict(model="openai/" + upstream, api_key="key-" + upstream, mock_response="from:" + upstream)
     params.update(extra)
