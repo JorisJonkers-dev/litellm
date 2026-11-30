@@ -262,7 +262,11 @@ test('paid/<model>: a limited first route falls through to the next paid route, 
     const answered = await chat('paid/deepseek-v4.1-flash')
     assert.ok(answered.choices[0].message.content)
     const calls = posts('MISTRAL_API_BASE').slice(before)
-    assert.deepEqual(calls.map((call) => call.auth), apiKeys)
+    // Retries may ask the limited key more than once before the next one serves; only order and outcome are fixed.
+    const auths = calls.map((call) => call.auth)
+    assert.equal(auths[0], apiKeys[0], auths.join(', '))
+    assert.equal(auths.at(-1), apiKeys[1], auths.join(', '))
+    assert.ok(auths.every((auth) => apiKeys.includes(auth)), auths.join(', '))
     // Every paid route limited: the call fails, and a free copy (the free routes' hosts are unreachable here) is not tried.
     mistral.failAuth.add('Bearer upstream-vibe-study')
     mistral.failAuth.add('Bearer upstream-vibe')
