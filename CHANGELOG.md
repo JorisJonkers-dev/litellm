@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.0](https://github.com/JorisJonkers-dev/litellm/compare/v1.18.3...v1.19.0) (2026-11-30)
+
+
+### Features
+
+* **models:** add the vibe/, vibe-api/ and opencode-go/ route groups and drop Go-hosted free ids ([#274](https://github.com/JorisJonkers-dev/litellm/issues/274)) ([4a1b0f2](https://github.com/JorisJonkers-dev/litellm/commit/4a1b0f2a4f64c2057ffd16d44850a9e26b50e2bf))
+
 ## [1.18.3](https://github.com/JorisJonkers-dev/litellm/compare/v1.18.2...v1.18.3) (2026-11-30)
 
 
