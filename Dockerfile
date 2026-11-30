@@ -15,6 +15,8 @@ COPY config/config.yaml /app/config.yaml
 COPY config/models.generated.yaml /app/models.generated.yaml
 # The telemetry callback config.yaml's `callbacks` names (module.instance, next to the config).
 COPY config/tier_telemetry.py /app/tier_telemetry.py
+# The route audit config.yaml's `callbacks` names: counts a plan account reached by a key not marked for it.
+COPY config/route_audit.py /app/route_audit.py
 # The account spending caps config.yaml's `callbacks` names (read from catalog/routing.json, copied below).
 COPY config/account_budget.py /app/account_budget.py
 # The free-route limits config.yaml's `callbacks` names (read from catalog/routing.json `free_limits`).

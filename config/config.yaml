@@ -195,10 +195,12 @@ litellm_settings:
   # against the serving deployment, priced or not, fallback or not; and the same record in the spend log.
   # account_budget.py (shipped beside this file) caps each paid account once across its deployments, from
   # catalog/routing.json `accounts`: see AGENTS.md, Budgets.
+  # route_audit.py (shipped beside this file) adds litellm_scope_violation_total: a Vibe plan account reached by a key
+  # that is not the Vibe CLI's, or opencode-go by a key that is not OpenCode's (metadata only): see README, Route audit.
   # free_limits.py (shipped beside this file) keeps a free deployment out of the pick while its provider limit
   # lasts (counted windows from catalog/routing.json `free_limits`, and limits learned from 429s, 402s and
   # x-ratelimit-* headers), and lets it back in at reset: see AGENTS.md, Free groups.
-  callbacks: ["prometheus", "otel", "tier_telemetry.tier_telemetry", "account_budget.account_budget", "free_limits.free_limits"]
+  callbacks: ["prometheus", "otel", "tier_telemetry.tier_telemetry", "account_budget.account_budget", "free_limits.free_limits", "route_audit.route_audit"]
   # Only these series are emitted, with these labels: no user, e-mail, client address or agent.
   # model_id and api_provider name the deployment that served a request, so a canonical model's
   # fallback is visible per request (the spend log already stores both).

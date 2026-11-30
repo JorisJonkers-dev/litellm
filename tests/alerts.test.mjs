@@ -19,6 +19,16 @@ test('the rules are valid', () => {
   assert.equal(run.status, 0, run.stdout + run.stderr)
 })
 
+test('the route audit rules are valid', () => {
+  const run = promtool('check', 'rules', 'litellm-route.rules.yaml')
+  assert.equal(run.status, 0, run.stdout + run.stderr)
+})
+
+test('a plan account reached by the wrong key fires LiteLLMScopeViolation, and a steady series does not', () => {
+  const run = promtool('test', 'rules', 'litellm-route.rules.test.yaml')
+  assert.equal(run.status, 0, run.stdout + run.stderr)
+})
+
 test('a free request served by a priced deployment fires LiteLLMFreeTierPaidLeak, and nothing else does', () => {
   const run = promtool('test', 'rules', 'litellm-tier.rules.test.yaml')
   assert.equal(run.status, 0, run.stdout + run.stderr)
