@@ -474,7 +474,7 @@
     {
       "id": 15,
       "type": "timeseries",
-      "title": "Requested tier served by (per hour)",
+      "title": "Requested group served by (per hour)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -498,7 +498,7 @@
         },
         "overrides": []
       },
-      "description": "The tier a caller asked for against the provider that answered. A free tier (tier-free, free/*) with priced=true is a paid leak and fires LiteLLMFreeTierPaidLeak."
+      "description": "The group a caller asked for against the provider that answered. A free group (free/*) with priced=true is a paid leak and fires LiteLLMFreeTierPaidLeak."
     }
   ]
 }

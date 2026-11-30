@@ -18,12 +18,11 @@ const MASTER = 'sk-image-test-master'
 const SSO_AUTHORIZE = 'https://auth.example.test/api/oauth2/authorize'
 const PROMPT = 'PROMPT-TEXT-MUST-NOT-BE-LOGGED'
 const ANSWER = 'ANSWER-TEXT-MUST-NOT-BE-LOGGED'
-// route -> the upstream key it must be called with, and the stub standing in for its provider.
+// wildcard group -> the upstream key its first account is called with, and the stub standing in for its provider.
+// vibe/* and vibe-api/* hold two accounts each, the first at order 1; vibe-study/* and vibe-study-api/* are gone.
 const ROUTES = {
-  vibe: { key: 'upstream-vibe', env: 'MISTRAL_API_BASE' },
-  'vibe-study': { key: 'upstream-vibe-study', env: 'MISTRAL_API_BASE' },
-  'vibe-api': { key: 'upstream-vibe-api', env: 'MISTRAL_API_BASE' },
-  'vibe-study-api': { key: 'upstream-vibe-study-api', env: 'MISTRAL_API_BASE' },
+  vibe: { key: 'upstream-vibe-study', env: 'MISTRAL_API_BASE' },
+  'vibe-api': { key: 'upstream-vibe-study-api', env: 'MISTRAL_API_BASE' },
   'opencode-go': { key: 'upstream-opencode-go', env: 'OPENCODE_GO_API_BASE' },
   local: { key: 'none', env: 'LOCAL_LLM_API_BASE' },
 }
@@ -196,9 +195,7 @@ test('a key is read from a standard Authorization bearer, and x-litellm-api-key 
 
 test('a wildcard route passes any model id to its provider with that route\'s own key', async () => {
   // vibe/* and vibe-api/* hold two accounts each, the first at order 1: they answer with the first account's key.
-  const first = { vibe: 'vibe-study', 'vibe-api': 'vibe-study-api' }
-  for (const [route, { env }] of Object.entries(ROUTES)) {
-    const { key } = ROUTES[first[route] ?? route]
+  for (const [route, { env, key }] of Object.entries(ROUTES)) {
     const id = 'brand-new-model-1'
     await chat(`${route}/${id}`)
     const call = stubs[env].seen.filter((seen) => seen.method === 'POST').at(-1)
@@ -208,41 +205,22 @@ test('a wildcard route passes any model id to its provider with that route\'s ow
   }
 })
 
-test('the tier names load and are served: an alias with ordered fallbacks, through the budgeted deployments', async () => {
-  // The proxy started with config.yaml's router_settings tier block (model_group_alias and fallbacks).
-  // tier-go-cheap: the steps without a deployment are skipped by the router, and the first step the generated
-  // catalogue does deploy serves, with the opencode-go key, at the Go stub.
-  const routing = JSON.parse(readFileSync(`${ROOT}/catalog/routing.json`, 'utf8'))
-  const generated = readFileSync(`${ROOT}/config/models.generated.yaml`, 'utf8')
-  const deployed = routing.tier_groups['tier-go-cheap'].steps.map((step) => step.model).find((name) => generated.includes(`"model_name": "${name}"`))
-  if (deployed) {
-    await chat('tier-go-cheap')
-    const go = stubs.OPENCODE_GO_API_BASE.seen.filter((seen) => seen.method === 'POST').at(-1)
-    assert.equal(go.model, deployed.split('/')[1])
-    assert.equal(go.auth, 'Bearer upstream-opencode-go')
-  } else {
-    // Go lists none of the tier's models (a model OpenCode Go dropped): there is nothing to serve, and the call fails.
-    assert.notEqual((await chatStatus('tier-go-cheap')).status, 200)
+test('the retired names are gone: no tier names, no account-named wildcards, and a bare name answers as paid/<model>', async () => {
+  // The tier groups and the account-named wildcards no longer exist: each is an unknown model.
+  for (const model of ['tier-go-cheap', 'tier-vibe', 'tier-free', 'tier-review', 'tier-strong-open', 'vibe-tier/zai-glm-5-3-flash',
+    'opencode-go-tier/mimo-v2.6-flash', 'vibe-study/brand-new-model-1', 'vibe-study-api/brand-new-model-1']) {
+    assert.equal((await chatStatus(model)).status, 400, model)
   }
-  // tier-vibe starts on Vibe Flash: the Vibe copy answers at the Mistral stub with the vibe key.
-  await chat('tier-vibe')
-  const vibe = stubs.MISTRAL_API_BASE.seen.filter((seen) => seen.method === 'POST').at(-1)
-  assert.equal(vibe.model, 'deepseek-v4-1-flash-1017')
-  assert.equal(vibe.auth, 'Bearer upstream-vibe')
-  // tier-review and tier-strong-open skip their absent steps the same way and are served by a paid copy.
-  for (const tier of ['tier-review', 'tier-strong-open']) await chat(tier)
-  // tier-free starts on free/hy4-flash. OpenCode Go's own free id is no longer deployed (OpenCode Zen serves it), and
-  // the free routes' hosts are unreachable here, so nothing answers it: no Mistral call and no Go call at all.
-  const mistralBefore = stubs.MISTRAL_API_BASE.seen.length
-  const goBefore = stubs.OPENCODE_GO_API_BASE.seen.length
-  const free = await fetch(`${base}/v1/chat/completions`, {
-    method: 'POST',
-    headers: { 'x-litellm-api-key': `Bearer ${MASTER}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: 'tier-free', messages: [{ role: 'user', content: 'x' }] }),
-  })
-  assert.notEqual(free.status, 200)
-  assert.equal(stubs.OPENCODE_GO_API_BASE.seen.length, goBefore)
-  assert.equal(stubs.MISTRAL_API_BASE.seen.length, mistralBefore)
+  // A retired bare canonical name is a deprecated alias of paid/<model> for one release: glm-5.3-flash is served by
+  // OpenCode Go first, with the opencode-go key, never by a Vibe plan account.
+  const mistralBefore = posts('MISTRAL_API_BASE').length
+  const goBefore = posts('OPENCODE_GO_API_BASE').length
+  await chat('glm-5.3-flash')
+  const go = posts('OPENCODE_GO_API_BASE').slice(goBefore)
+  assert.equal(go.length, 1)
+  assert.equal(go[0].model, 'glm-5.3-flash')
+  assert.equal(go[0].auth, 'Bearer upstream-opencode-go')
+  assert.equal(posts('MISTRAL_API_BASE').length, mistralBefore)
 })
 
 async function chatStatus(model) {
@@ -256,14 +234,14 @@ async function chatStatus(model) {
 
 const posts = (envName) => stubs[envName].seen.filter((seen) => seen.method === 'POST')
 
-// The Vibe plan accounts serve only the Vibe CLI, so paid/ starts at opencode-go and never reaches them
-// (config/account_budget.py VIBE_CLI_ONLY). With opencode-go and the first API key limited, the second key serves.
+// The Vibe plan accounts serve only the Vibe CLI: they are deployed under vibe/ alone, so paid/ starts at opencode-go and
+// never reaches them (config/account_budget.py VIBE_CLI_ONLY stays as defence in depth). With opencode-go and the first API key limited, the second key serves.
 const apiKeys = ['Bearer upstream-vibe-study-api', 'Bearer upstream-vibe-api']
 // LiteLLM's "no deployments" message lists every deployment cooling down anywhere, free copies included; leave it out.
 const withoutCooldownList = (body) => body.replace(/cooldown_list=\[[^\]]*\]/g, '')
 
 test('paid/<model>: a limited first route falls through to the next paid route, and never to a free group', async () => {
-  // deepseek-v4.1-flash is served on vibe-study, vibe (the Mistral stub, told apart by key), opencode-go and the two API keys.
+  // deepseek-v4.1-flash is served on opencode-go and the two API keys (the Mistral stub tells the keys apart); the plans are in vibe/ only.
   const mistral = stubs.MISTRAL_API_BASE
   const before = posts('MISTRAL_API_BASE').length
   mistral.failAuth.add(apiKeys[0])
@@ -343,7 +321,7 @@ test('metrics are served on their own port per key alias and model, with no mess
   assert.match(text, /litellm_total_tokens_metric_total\{[^}]*requested_model="vibe\/metrics-model"[^}]*\} 10\.0/)
   assert.match(text, /litellm_request_total_latency_metric_bucket\{[^}]*requested_model="vibe\/metrics-model"/)
   assert.match(text, /litellm_spend_metric_total/)
-  // The tier telemetry callback loaded and exports requested tier against the serving deployment.
+  // The telemetry callback loaded and exports the requested group against the serving deployment.
   assert.match(text, /litellm_tier_served_total\{api_key_alias="[^"]*",api_provider="mistral",fallback="false",model_id="[0-9a-f]+",outcome="success",priced="false",requested_group="vibe\/\*"\}/)
   assert.doesNotMatch(text, new RegExp(`${PROMPT}|${ANSWER}`))
   // Only the labels the config allows.

@@ -73,12 +73,13 @@ class PlannedGroups(unittest.TestCase):
             self.assertEqual(spec["litellm_params"]["max_budget"], 10)
             self.assertEqual(spec["litellm_params"]["cooldown_time"], 3600)
             self.assertEqual(spec["litellm_params"]["stream_timeout"], sync.PAID_STREAM_TIMEOUT)
-            # the id is the deployment's own (shared with its bare and paid copies), never "<prefix>/<id>"
+            # the id is the deployment's own (shared with its paid/ copy), never "<prefix>/<id>"
             self.assertEqual(spec["model_info"]["id"], f"{spec['route']}:{spec['upstream_id']}")
-            self.assertGreaterEqual(len(by_id[spec["model_info"]["id"]]), 2)  # this copy and its paid/ copy, one id
+            # this copy and, for Go and the API keys, its paid/ copy: one id (a plan account is in vibe/ alone)
+            self.assertEqual(len(by_id[spec["model_info"]["id"]]), 1 if spec["route"] in ("vibe", "vibe-study") else 2)
 
     def test_backup_only_does_not_hide_an_api_key_from_vibe_api(self):
-        # The bare group drops vibe-api where a plan serves the model; the shared group lists what its routes serve.
+        # The shared group lists what its routes serve, whatever backup_only says.
         specs = plan(*[usable(route, model_id) for route, model_id in FLASH])
         self.assertNotIn("vibe-api", {s["route"] for s in specs if s["name"] == "deepseek-v4.1-flash"})
         self.assertIn((2, "vibe-api"), group(specs, "vibe-api/deepseek-v4.1-flash"))
@@ -151,11 +152,8 @@ class GeneratedFile(unittest.TestCase):
                 self.assertTrue({route for _, route in held} <= set(routes), name)
                 self.assertEqual([order for order, _ in sorted(held)], list(range(1, len(held) + 1)), name)
                 self.assertEqual([route for _, route in sorted(held)], [r for r in routes if r in {x for _, x in held}], name)
-        # every plan account's model has its vibe/ group, and every Mistral API model its vibe-api/ group
-        plan_models = {e["model_info"]["canonical"] for e in GENERATED if e["model_info"]["route"] in PLAN_ACCOUNTS and "/" not in e["model_name"]}
-        self.assertTrue(plan_models)
-        for model in plan_models:
-            self.assertIn(f"vibe/{model}", self.names("vibe/"), model)
+        # the plan accounts are deployed in vibe/ and nowhere else, and every Mistral API model has its vibe-api/ group
+        self.assertTrue(self.names("vibe/"))
         self.assertTrue({"vibe-api/mistral-embed", "vibe-api/codestral-embed"} <= self.names("vibe-api/"))
 
     def test_no_plan_or_go_account_is_in_any_free_group(self):
@@ -175,15 +173,15 @@ class GeneratedFile(unittest.TestCase):
             self.assertTrue(routes, name)
             self.assertNotIn("opencode-go", routes, name)
 
-    # Where a plan or Go deployment may sit: bare (canonical), vibe/, the account-named wildcard (not generated),
-    # the tier copies and, until the cutover removes it, paid/ (litellm#269 keeps the plan accounts out of it at
-    # runtime). A later step narrows these sets: bare, paid/ and the tier groups go.
+    # Where a plan, Go or API-key deployment may sit (the standing structural rule of the cutover): a plan account only
+    # under vibe/ (the Vibe CLI's access group), Go under opencode-go/ and paid/, the API keys under vibe-api/ and paid/.
+    # Never bare, never a tier group, never auto/ or free/ (auto/ and free/ copy free deployments only).
     ALLOWED = {
-        "vibe": {"", "vibe", "vibe-study", "vibe-tier", "strong-open-tier", "paid"},
-        "vibe-study": {"", "vibe", "vibe-study", "vibe-tier", "strong-open-tier", "paid"},
-        "opencode-go": {"", "opencode-go", "opencode-go-tier", "paid"},
-        "vibe-api": {"", "vibe-api", "paid"},
-        "vibe-study-api": {"", "vibe-api", "paid"},
+        "vibe": {"vibe"},
+        "vibe-study": {"vibe"},
+        "opencode-go": {"opencode-go", "paid"},
+        "vibe-api": {"vibe-api", "paid"},
+        "vibe-study-api": {"vibe-api", "paid"},
     }
 
     @staticmethod
@@ -288,7 +286,7 @@ class RouterIntegration(unittest.TestCase):
 
     def test_a_vibe_api_embedding_model_is_served_by_the_two_keys_only(self):
         self.assertEqual(sorted(d["litellm_params"]["order"] for d in self.deployments("mistral-embed") if d["model_name"] == "vibe-api/mistral-embed"), [1, 2])
-        self.assertEqual({d["model_name"] for d in self.deployments("mistral-embed")}, {"mistral-embed", "vibe-api/mistral-embed"})
+        self.assertEqual({d["model_name"] for d in self.deployments("mistral-embed")}, {"vibe-api/mistral-embed"})
 
     def test_opencode_go_serves_only_the_go_account(self):
         model = "glm-5.3-flash"

@@ -56,16 +56,15 @@ function dangling(deployments) {
 
 test('every route is a flat catch-all wildcard the estate names', () => {
   // vibe/* and vibe-api/* are two deployments each (first account order 1, second order 2).
-  assert.deepEqual(ROUTES, ['vibe/*', 'vibe/*', 'vibe-study/*', 'vibe-api/*', 'vibe-api/*', 'vibe-study-api/*', 'opencode-go/*', 'local/*'])
+  // vibe-study/* and vibe-study-api/* are gone: callers use the shared groups.
+  assert.deepEqual(ROUTES, ['vibe/*', 'vibe/*', 'vibe-api/*', 'vibe-api/*', 'opencode-go/*', 'local/*'])
   assert.deepEqual(WILDCARDS.map((wildcard) => wildcard.name), ROUTES)
 })
 
 test('each wildcard hands the id to one provider through its own credential', () => {
   const expected = {
     'vibe/*': 'mistral/*',
-    'vibe-study/*': 'mistral/*',
     'vibe-api/*': 'mistral/*',
-    'vibe-study-api/*': 'mistral/*',
     // LiteLLM's own OpenCode Go provider: it picks the API family per model and prices the request.
     'opencode-go/*': 'opencode_go/*',
     'local/*': 'openai/*',
@@ -576,13 +575,14 @@ test('the UI redirects to the SSO sign-in and the API docs are off', () => {
   assert.match(CONFIG, /disable_env_credential_login: true/)
 })
 
-test('the tier names are router aliases with fallbacks, and there is no default_fallbacks', () => {
+test('the router aliases are family and retired-bare-name aliases with auto fallbacks, there is no tier name and no default_fallbacks', () => {
   const live = CONFIG.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n')
   assert.doesNotMatch(live, /default_fallbacks/)
-  for (const tier of ['tier-free', 'tier-vibe', 'tier-go-cheap', 'tier-strong-open', 'tier-review']) {
-    assert.match(live, new RegExp(`^    "${tier}": "`, 'm'), tier)
-    assert.match(live, new RegExp(`^    - \\{"${tier}": \\[`, 'm'), tier)
-  }
+  assert.doesNotMatch(live, /tier-(free|vibe|go-cheap|strong-open|review)|vibe-tier|opencode-go-tier|strong-open-tier/)
+  // A retired bare canonical name answers as paid/<model>; Claude and the local server keep theirs.
+  assert.match(live, /^ {4}"glm-5\.3": "paid\/glm-5\.3"$/m)
+  assert.doesNotMatch(live, /^ {4}"claude[^"]*": /m)
+  assert.match(readFileSync(`${ROOT}/config/config.yaml`, 'utf8'), /# DEPRECATED, delete this block one release after/)
   // No fallbacks entry starts from a free/* group: nothing reachable from one ends at a paid deployment.
   assert.doesNotMatch(live, /^\s+- \{"free\//m)
 })

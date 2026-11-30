@@ -1,7 +1,7 @@
 """Runs inside the image (tests/telemetry.test.mjs), where LiteLLM is installed.
 
 Forces a deployment failure with LiteLLM's mock testing (`mock_response` raising), so no upstream is
-called, and checks that the requested tier and the serving deployment differ in the series and in
+called, and checks that the requested group and the serving deployment differ in the series and in
 the spend-log metadata, and that a priced deployment behind a free request is told apart.
 """
 
@@ -63,25 +63,25 @@ class TierTelemetryTest(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0.5)  # logging callbacks run after the response
 
     async def test_free_deployment_answering_first_is_not_a_fallback(self):
-        r = router([deployment("tier-free", "free-first", 1, "ok"), deployment("tier-free", "paid-second", 2, "ok", input_cost_per_token=0.001)])
-        await self.ask(r, "tier-free", key="direct@test")
-        self.assertEqual(one(requested_group="tier-free", api_key_alias="direct@test", model_id="free-first", priced="false", fallback="false"), 1)
+        r = router([deployment("free/chain", "free-first", 1, "ok"), deployment("free/chain", "paid-second", 2, "ok", input_cost_per_token=0.001)])
+        await self.ask(r, "free/chain", key="direct@test")
+        self.assertEqual(one(requested_group="free/*", api_key_alias="direct@test", model_id="free-first", priced="false", fallback="false"), 1)
 
     async def test_forced_failover_inside_the_group_shows_the_paid_deployment_serving(self):
-        r = router([deployment("tier-free", "free-down", 1, RATE_LIMIT), deployment("tier-free", "paid-up", 2, "ok", input_cost_per_token=0.001)])
-        await self.ask(r, "tier-free", key="leak@test")
-        self.assertEqual(one(requested_group="tier-free", api_key_alias="leak@test", model_id="paid-up", priced="true", fallback="true"), 1)
+        r = router([deployment("free/chain", "free-down", 1, RATE_LIMIT), deployment("free/chain", "paid-up", 2, "ok", input_cost_per_token=0.001)])
+        await self.ask(r, "free/chain", key="leak@test")
+        self.assertEqual(one(requested_group="free/*", api_key_alias="leak@test", model_id="paid-up", priced="true", fallback="true"), 1)
         # The failed attempt on the free deployment is counted apart, as a failure.
         failed = [labels for labels, _ in series() if labels["model_id"] == "free-down"]
         self.assertTrue(failed and all(labels["outcome"] == "failure" for labels in failed), failed)
 
     async def test_a_cross_group_fallback_shows_requested_and_served_differing(self):
         r = router(
-            [deployment("tier-free", "free-dead", 1, RATE_LIMIT), deployment("paid-group", "paid-serves", 1, "ok", input_cost_per_token=0.001)],
-            fallbacks=[{"tier-free": ["paid-group"]}],
+            [deployment("free/chain", "free-dead", 1, RATE_LIMIT), deployment("paid-group", "paid-serves", 1, "ok", input_cost_per_token=0.001)],
+            fallbacks=[{"free/chain": ["paid-group"]}],
         )
-        await self.ask(r, "tier-free", key="cross@test")
-        self.assertEqual(one(requested_group="tier-free", api_key_alias="cross@test", model_id="paid-serves", priced="true", fallback="true"), 1)
+        await self.ask(r, "free/chain", key="cross@test")
+        self.assertEqual(one(requested_group="free/*", api_key_alias="cross@test", model_id="paid-serves", priced="true", fallback="true"), 1)
 
     async def test_a_wildcard_request_is_bounded_and_the_spend_log_carries_the_record(self):
         captured = {}
@@ -104,14 +104,14 @@ class TierTelemetryTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(kept["spend_logs_metadata"]["tier_telemetry"]["served_model_id"], "paid-two")
 
     async def test_a_failed_attempt_on_a_priced_deployment_is_counted(self):
-        r = router([deployment("tier-free", "paid-down", 1, RATE_LIMIT, input_cost_per_token=0.001)])
+        r = router([deployment("free/chain", "paid-down", 1, RATE_LIMIT, input_cost_per_token=0.001)])
         with self.assertRaises(Exception):
-            await self.ask(r, "tier-free", key="failed@test")
+            await self.ask(r, "free/chain", key="failed@test")
         seen = [v for labels, v in series() if labels["api_key_alias"] == "failed@test" and labels["model_id"] == "paid-down" and labels["priced"] == "true" and labels["outcome"] == "failure"]
         self.assertTrue(seen and sum(seen) >= 1, seen)
 
     def test_string_header_counts_mark_a_fallback(self):
-        kwargs = {"litellm_params": {"metadata": {"original_model_group": "tier-free", "model_group": "tier-free"}}, "model": "x"}
+        kwargs = {"litellm_params": {"metadata": {"original_model_group": "free/chain", "model_group": "free/chain"}}, "model": "x"}
         hidden = type("R", (), {"_hidden_params": {"additional_headers": {"x-litellm-attempted-fallbacks": "1"}}})()
         self.assertTrue(tt.describe(kwargs, hidden)["fallback"])
         hidden = type("R", (), {"_hidden_params": {"additional_headers": {"x-litellm-attempted-retries": "2"}}})()
@@ -130,20 +130,21 @@ class TierTelemetryTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_a_deployment_priced_only_by_litellms_cost_map_counts_as_priced(self):
         # The generated deployments carry no price of their own: the price comes from LiteLLM's map.
-        entry = deployment("tier-free", "mapped", 1, "ok")
+        entry = deployment("free/chain", "mapped", 1, "ok")
         entry["litellm_params"]["model"] = "mistral/mistral-small-latest"
-        await self.ask(router([entry]), "tier-free", key="mapped@test")
+        await self.ask(router([entry]), "free/chain", key="mapped@test")
         self.assertEqual(one(api_key_alias="mapped@test", model_id="mapped", priced="true", fallback="false"), 1)
 
     async def test_an_explicit_zero_cost_is_free_even_when_the_cost_map_prices_the_model(self):
-        entry = deployment("tier-free", "zeroed", 1, "ok", input_cost_per_token=0, output_cost_per_token=0)
+        entry = deployment("free/chain", "zeroed", 1, "ok", input_cost_per_token=0, output_cost_per_token=0)
         entry["litellm_params"]["model"] = "mistral/mistral-small-latest"  # priced in the cost map
-        await self.ask(router([entry]), "tier-free", key="zero@test")
+        await self.ask(router([entry]), "free/chain", key="zero@test")
         self.assertEqual(one(api_key_alias="zero@test", model_id="zeroed", priced="false", fallback="false"), 1)
 
     def test_group_bounding(self):
-        self.assertEqual(tt.requested_group("tier-vibe"), "tier-vibe")
-        self.assertEqual(tt.requested_group("tier-whatever-1"), "tier-other")
+        # The tier names are gone: a name with no prefix is `canonical`, whatever it looks like.
+        self.assertEqual(tt.requested_group("tier-vibe"), "canonical")
+        self.assertEqual(tt.requested_group("paid/glm-5.3"), "paid/*")
         self.assertEqual(tt.requested_group("free/qwen"), "free/*")
         self.assertEqual(tt.requested_group("vibe/anything-1"), "vibe/*")
         self.assertEqual(tt.requested_group("mistral-large"), "canonical")

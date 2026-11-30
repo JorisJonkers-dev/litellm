@@ -13,7 +13,7 @@ import sync  # noqa: E402
 from test_free_groups import FREE_RULES, free_models  # noqa: E402
 from test_paid_groups import ALL_FIVE, PAID_RULES, plan, usable  # noqa: E402
 from test_routing import catalogue  # noqa: E402
-from test_tiers import configured_tiers  # noqa: E402
+from test_aliases import configured as configured_tiers  # noqa: E402
 
 try:  # in the image, not on a workstation
     from litellm import Router
@@ -212,7 +212,7 @@ class AutoRouting(unittest.TestCase):
                                          team_id=None, key_model_aliases=None, object_type="key")
 
         for model in (f"auto/{self.MODEL}", "auto/glm-flash"):
-            for held in (["free"], ["paid"], ["free", "paid"], ["tier-free"]):
+            for held in (["free"], ["paid"], ["free", "paid"], ["local"]):
                 with self.assertRaises(Exception, msg=(model, held)):
                     call(held, model)
             self.assertTrue(call([sync.AUTO_ACCESS_GROUP], model))

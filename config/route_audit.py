@@ -9,7 +9,7 @@ request after the fact and counts the ones that should not have got there:
   litellm_scope_violation_total{group_prefix, account, key_alias_class}
 
   account          the plan account that served the request (`vibe`, `vibe-study`, `opencode-go`)
-  group_prefix     the requested group's prefix (`vibe`, `paid`, `tier`, ...), `canonical` for a bare
+  group_prefix     the requested group's prefix (`vibe`, `paid`, ...), `canonical` for a bare
                    name, `other` for a prefix outside the known set: bounded, so a client cannot mint a series
   key_alias_class  what the calling key is marked as, from how setup mints keys: a team per route
                    (`team_alias` = the agent id) and a key `key_alias` of `<agent>@<host>`. The class is
@@ -34,18 +34,14 @@ METRIC = "litellm_scope_violation"
 LABELS = ("group_prefix", "account", "key_alias_class")
 
 # Agent ids a key can be marked with (agent-kit registry/estate-tooling.yaml routes; `<agent>@<host>`).
-VIBE_CLI = frozenset({"vibe-cli", "vibe", "vibe-study"})  # the last two are the keys minted before `vibe-cli`
-OPENCODE = frozenset({"opencode", "auto", "opencode-go", "paid"})  # auto and paid end at Go; opencode-go and paid are the older keys
-KNOWN_AGENTS = VIBE_CLI | OPENCODE | frozenset({
-    "free", "openrouter", "local", "hermes", "anthropic", "public", "vibe-api",
-    "tier-vibe", "tier-go-cheap", "tier-review", "tier-strong-open", "tier-free",
-})
+VIBE_CLI = frozenset({"vibe-cli"})  # the Vibe CLI's key (LITELLM_VIBE_CLI_KEY); the older vibe and vibe-study keys are retired
+OPENCODE = frozenset({"opencode", "auto"})  # OpenCode's key; auto ends at Go through paid/. The older opencode-go and paid keys are retired
+KNOWN_AGENTS = VIBE_CLI | OPENCODE | frozenset({"free", "openrouter", "local", "hermes", "anthropic", "public", "vibe-api"})
 # The account each audited route is, and the markings that allow it.
 SCOPES = {"vibe": VIBE_CLI, "vibe-study": VIBE_CLI, "opencode-go": OPENCODE}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_EXTRA_PREFIXES = frozenset({"paid", "auto", "free", "vibe-tier", "opencode-go-tier", "vibe-study", "vibe-study-api",
-                             "opencode-go-free", "google-free", "openrouter", "local", "anthropic", "public"})
+_EXTRA_PREFIXES = frozenset({"paid", "auto", "free", "free-router", "local", "anthropic"})
 
 
 def _route_group_prefixes() -> frozenset:
@@ -65,8 +61,6 @@ def group_prefix(requested: Any) -> str:
     """A bounded label for the group the caller asked for."""
     if not isinstance(requested, str) or not requested:
         return "other"
-    if requested.startswith("tier-"):
-        return "tier"
     if "/" not in requested:
         return "canonical"
     prefix = requested.split("/", 1)[0]
