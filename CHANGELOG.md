@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.20.0](https://github.com/JorisJonkers-dev/litellm/compare/v1.19.0...v1.20.0) (2026-11-30)
+
+
+### Features
+
+* count a plan account reached by a key not marked for its harness ([#280](https://github.com/JorisJonkers-dev/litellm/issues/280)) ([563752b](https://github.com/JorisJonkers-dev/litellm/commit/563752ba1b05b613562b6141ba79e1131386ab61))
+
+
+### Bug Fixes
+
+* **tests:** read tier-go-cheap's deployed steps from the catalogue instead of a fixed model ([#276](https://github.com/JorisJonkers-dev/litellm/issues/276)) ([552f2df](https://github.com/JorisJonkers-dev/litellm/commit/552f2df378fd4ec13caa11111bffc01078bba77e))
+
 ## [1.19.0](https://github.com/JorisJonkers-dev/litellm/compare/v1.18.3...v1.19.0) (2026-11-30)
 
 
