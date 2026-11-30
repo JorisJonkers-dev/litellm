@@ -246,17 +246,25 @@ async function chatStatus(model) {
 
 const posts = (envName) => stubs[envName].seen.filter((seen) => seen.method === 'POST')
 
+// Until 2026-12-01 00:00 UTC a paid/<model> call tries the two general Mistral API keys first (config/account_budget.py
+// API_KEYS_FIRST_UNTIL); after it the usual chain order applies. Remove this with that constant.
+const apiKeysFirst = Date.now() < Date.UTC(2026, 11, 1)
+const firstPaidRoutes = apiKeysFirst
+  ? ['Bearer upstream-vibe-study-api', 'Bearer upstream-vibe-api']
+  : ['Bearer upstream-vibe-study', 'Bearer upstream-vibe']
+
 test('paid/<model>: a limited first route falls through to the next paid route, and never to a free group', async () => {
   // deepseek-v4.1-flash is served on vibe-study, vibe (the Mistral stub, told apart by key), opencode-go and the two API keys.
   const mistral = stubs.MISTRAL_API_BASE
   const before = posts('MISTRAL_API_BASE').length
-  mistral.failAuth.add('Bearer upstream-vibe-study')
+  mistral.failAuth.add(firstPaidRoutes[0])
   try {
     const answered = await chat('paid/deepseek-v4.1-flash')
     assert.ok(answered.choices[0].message.content)
     const calls = posts('MISTRAL_API_BASE').slice(before)
-    assert.deepEqual(calls.map((call) => call.auth), ['Bearer upstream-vibe-study', 'Bearer upstream-vibe'])
+    assert.deepEqual(calls.map((call) => call.auth), firstPaidRoutes)
     // Every paid route limited: the call fails, and a free copy (the free routes' hosts are unreachable here) is not tried.
+    mistral.failAuth.add('Bearer upstream-vibe-study')
     mistral.failAuth.add('Bearer upstream-vibe')
     mistral.failAuth.add('Bearer upstream-vibe-study-api')
     mistral.failAuth.add('Bearer upstream-vibe-api')
@@ -277,7 +285,7 @@ test('auto/<model>: the free group first, then the paid group when no free copy 
   const answered = await chat('auto/glm-5.3-flash')
   assert.ok(answered.choices[0].message.content)
   const calls = posts('MISTRAL_API_BASE').slice(before)
-  assert.equal(calls.at(-1).auth, 'Bearer upstream-vibe-study')
+  assert.equal(calls.at(-1).auth, firstPaidRoutes[0])
   // The family alias walks the same chain.
   const viaFamily = posts('MISTRAL_API_BASE').length
   await chat('auto/glm-flash')
