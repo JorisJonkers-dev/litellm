@@ -294,6 +294,76 @@ class SharedCounter(unittest.TestCase):
         self.assertEqual(self.answers("direct_spend_counts_for_tier"), ["ok", "ERR"])
 
 
+def hook_at(moment, caps=None):
+    """The callback at a fixed time, with the shipped accounts (or smaller caps) and no database."""
+    sys.path.insert(0, str(ROOT / "config"))
+    import account_budget
+    accounts = {name: dict(entry, max_budget=(caps or {}).get(name, entry["max_budget"])) for name, entry in RULES["accounts"].items()}
+    hook = account_budget.AccountBudget(accounts=accounts, clock=lambda: moment.timestamp(), id_accounts={})
+    hook._seeded = True
+    return hook
+
+
+@unittest.skipIf(Router is None, "litellm is only in the image")
+class ApiKeysFirst(unittest.TestCase):
+    """Until 2026-12-01 00:00 UTC a paid/ call tries the two general Mistral API keys first; a real Router, the upstream mocked."""
+
+    BEFORE = datetime.datetime(2026, 11, 30, 23, 59, 59, tzinfo=UTC)
+    AFTER = datetime.datetime(2026, 12, 1, tzinfo=UTC)
+    ORDER = [("vibe-study", 1), ("vibe", 2), ("opencode-go", 3), ("vibe-study-api", 4), ("vibe-api", 5)]
+
+    def ask(self, hook, group="paid/m", failing=(), error="litellm.RateLimitError", retries=0, routes=None):
+        import litellm
+        saved = litellm.callbacks
+        litellm.callbacks = [hook]
+        self.addCleanup(setattr, litellm, "callbacks", saved)
+        model_list = [{"model_name": group, "model_info": {"id": f"{group}:{account}", "account": account},
+                       "litellm_params": {"model": "openai/mock", "api_key": "k", "order": order, "cooldown_time": 3600,
+                                          "mock_response": error if account in failing else account}}
+                      for account, order in routes or self.ORDER]
+        router = Router(model_list=model_list, num_retries=retries, allowed_fails=0)
+        reply = asyncio.run(router.acompletion(model=group, messages=[{"role": "user", "content": "hi"}]))
+        return reply.choices[0].message.content
+
+    def test_a_paid_call_tries_the_api_keys_first_until_the_month_turns(self):
+        self.assertEqual(self.ask(hook_at(self.BEFORE)), "vibe-study-api")
+        self.assertEqual(self.ask(hook_at(self.AFTER)), "vibe-study")
+
+    def test_the_second_api_key_follows_the_first_once_its_cap_is_spent(self):
+        hook = hook_at(self.BEFORE)
+        hook.add("vibe-study-api", 12.7)
+        self.assertEqual(self.ask(hook), "vibe-api")
+
+    def test_with_both_caps_spent_the_usual_order_is_back(self):
+        hook = hook_at(self.BEFORE)
+        hook.add("vibe-study-api", 12.7)
+        hook.add("vibe-api", 25.5)
+        self.assertEqual(self.ask(hook), "vibe-study")
+
+    def test_a_failing_api_key_never_fails_a_call_another_account_can_serve(self):
+        # num_retries=2 as in config.yaml: a quota answer cools the key down and the retry picks the next account.
+        # A server error does not cool it, so the order fallback (levels 2 and up) serves; level 1 (vibe-study) is
+        # then reached only through a quota answer. That leaves one gap until midnight: a call fails when the
+        # two keys, vibe and opencode-go all answer with server errors at once and only vibe-study would work.
+        accounts = [account for account, _ in self.ORDER]
+        for error in ("litellm.RateLimitError", "litellm.InternalServerError"):
+            with self.subTest(error=error):
+                self.assertIn(self.ask(hook_at(self.BEFORE), failing={"vibe-study-api"}, error=error, retries=2),
+                              {"vibe-api", "vibe", "vibe-study"})
+        for left in accounts:
+            with self.subTest(left=left):
+                failing = set(accounts) - {left}
+                self.assertEqual(self.ask(hook_at(self.BEFORE), failing=failing, retries=2), left)
+                if left != "vibe-study":
+                    self.assertEqual(self.ask(hook_at(self.BEFORE), failing=failing, error="litellm.InternalServerError", retries=2), left)
+
+    def test_groups_without_an_api_key_and_groups_outside_paid_keep_their_order(self):
+        go = [("opencode-go", 1)]
+        self.assertEqual(self.ask(hook_at(self.BEFORE), group="paid/qwen3.8-flash", routes=go), "opencode-go")
+        for group in ("mistral-small", "vibe-tier/m", "free/m", "paidish/m"):
+            self.assertEqual(self.ask(hook_at(self.BEFORE), group=group), "vibe-study", group)
+
+
 def deployment(group, upstream, **extra):
     params = dict(model="openai/" + upstream, api_key="key-" + upstream, mock_response="from:" + upstream)
     params.update(extra)
