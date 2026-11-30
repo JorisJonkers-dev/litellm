@@ -51,6 +51,10 @@ SEED_SQL = ('SELECT model_id, COALESCE(SUM(spend), 0) AS spend FROM "LiteLLM_Spe
 # use what is left of November's budget. After it the usual order applies without a release, and this can go.
 API_KEYS_FIRST_UNTIL = datetime.datetime(2026, 12, 1, tzinfo=UTC).timestamp()
 API_KEY_ACCOUNTS = ("vibe-study-api", "vibe-api")
+# From that same moment the Vibe plan accounts serve only the Vibe CLI (owner, 2026-11-30), so a paid/<model> call
+# (and an auto/<model> call falling through to it) no longer reaches them. Routes named for Vibe keep them.
+VIBE_CLI_ONLY = ("vibe", "vibe-study")
+VIBE_CLI_ONLY_ERROR = "No deployments available for selected model: the Vibe plan accounts serve only the Vibe CLI"
 BUDGET_ERROR = "No deployments available for selected model, Try again in a moment: account budget"
 
 
@@ -180,10 +184,18 @@ class AccountBudget(CustomLogger):
     def _api_keys_first(self, kept, request_kwargs):
         # The router picks the lowest order of what is returned. A fallback to one order level (`_target_order`)
         # needs that level's deployments, so it gets them all; so does a call whose keys are spent or cooling down.
-        if self.clock() >= API_KEYS_FIRST_UNTIL or (request_kwargs or {}).get("_target_order") is not None:
+        if self.clock() >= API_KEYS_FIRST_UNTIL:
+            return self._without_vibe_plans(kept)
+        if (request_kwargs or {}).get("_target_order") is not None:
             return kept
         keys = [d for d in kept if self.account_of(d) in API_KEY_ACCOUNTS and str(d.get("model_name")).startswith("paid/")]
         return keys or kept
+
+    def _without_vibe_plans(self, kept):
+        left = [d for d in kept if not (str(d.get("model_name")).startswith("paid/") and self.account_of(d) in VIBE_CLI_ONLY)]
+        if not left:
+            raise ValueError(VIBE_CLI_ONLY_ERROR)
+        return left
 
     async def async_log_success_event(self, kwargs, response_obj, start_time, end_time):
         params = kwargs.get("litellm_params") or {}

@@ -327,14 +327,31 @@ class ApiKeysFirst(unittest.TestCase):
 
     def test_a_paid_call_tries_the_api_keys_first_until_the_month_turns(self):
         self.assertEqual(self.ask(hook_at(self.BEFORE)), "vibe-study-api")
-        self.assertEqual(self.ask(hook_at(self.AFTER)), "vibe-study")
+        self.assertEqual(self.ask(hook_at(self.AFTER)), "opencode-go")
+
+    def test_from_december_a_paid_call_never_reaches_the_vibe_plans(self):
+        accounts = [account for account, _ in self.ORDER]
+        for error in ("litellm.RateLimitError", "litellm.InternalServerError"):
+            for left in ("opencode-go", "vibe-study-api", "vibe-api"):
+                with self.subTest(error=error, left=left):
+                    failing = set(accounts) - {left}
+                    self.assertEqual(self.ask(hook_at(self.AFTER), failing=failing, error=error, retries=2), left)
+        # Only the plans would answer: the call fails rather than reach them.
+        with self.assertRaises(Exception):
+            self.ask(hook_at(self.AFTER), failing={"opencode-go", "vibe-study-api", "vibe-api"}, retries=2)
+        with self.assertRaises(Exception):
+            self.ask(hook_at(self.AFTER), routes=[("vibe-study", 1), ("vibe", 2)], retries=2)
+
+    def test_from_december_routes_outside_paid_keep_the_vibe_plans(self):
+        for group in ("vibe/m", "vibe-study/m", "tier-vibe", "mistral-small"):
+            self.assertEqual(self.ask(hook_at(self.AFTER), group=group), "vibe-study", group)
 
     def test_the_second_api_key_follows_the_first_once_its_cap_is_spent(self):
         hook = hook_at(self.BEFORE)
         hook.add("vibe-study-api", 12.7)
         self.assertEqual(self.ask(hook), "vibe-api")
 
-    def test_with_both_caps_spent_the_usual_order_is_back(self):
+    def test_with_both_caps_spent_the_usual_order_is_back_until_december(self):
         hook = hook_at(self.BEFORE)
         hook.add("vibe-study-api", 12.7)
         hook.add("vibe-api", 25.5)
