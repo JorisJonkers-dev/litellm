@@ -294,9 +294,10 @@ test('upstream keys and bases are environment names, never values', () => {
 test('telemetry is metadata only', () => {
   assert.match(CONFIG, /turn_off_message_logging: true/)
   assert.match(CONFIG, /store_prompts_in_spend_logs: false/)
-  assert.match(CONFIG, /callbacks: \["prometheus", "otel", "tier_telemetry\.tier_telemetry", "account_budget\.account_budget", "free_limits\.free_limits"\]/)
+  assert.match(CONFIG, /callbacks: \["prometheus", "otel", "tier_telemetry\.tier_telemetry", "account_budget\.account_budget", "free_limits\.free_limits", "route_audit\.route_audit"]/)
   // The callback module is named relative to the config, so the image carries it beside it.
   assert.match(readFileSync(`${ROOT}/Dockerfile`, 'utf8'), /^COPY config\/tier_telemetry\.py \/app\/tier_telemetry\.py$/m)
+  assert.match(readFileSync(`${ROOT}/Dockerfile`, 'utf8'), /^COPY config\/route_audit\.py \/app\/route_audit\.py$/m)
   // No metric label can carry a person or an address.
   const labels = [...CONFIG.matchAll(/include_labels: \[([^\]]*)\]/g)].flatMap((m) => m[1].split(',').map((l) => l.trim()))
   for (const forbidden of ['user', 'user_email', 'end_user', 'client_ip', 'user_agent', 'team', 'hashed_api_key', 'api_base']) {

@@ -1,0 +1,29 @@
+# Alert rule for the route audit (litellm#route-audit). The monitoring stack owns the alert rules
+# (estate platform/observability/rules/litellm.yaml), so this file is the source: copy its group
+# into that file. It is tested here with promtool (deploy/alerts/litellm-route.rules.test.yaml,
+# run by tests/alerts.test.mjs).
+#
+# litellm_scope_violation_total comes from config/route_audit.py, one count per served request that
+# reached a Vibe plan account (vibe, vibe-study) through a key not marked as the Vibe CLI, or the
+# opencode-go account through a key not marked as OpenCode. It is zero by construction: a key in a
+# store any local process can read cannot be stopped, so any increase is a key in the wrong hands or
+# a team set up wrong. The labels say which group, account and kind of key.
+groups:
+  - name: litellm-route
+    rules:
+      - alert: LiteLLMScopeViolation
+        # increase() needs two samples, and a series the callback creates starts at 1, so a first
+        # violation (or the first after a restart) is caught by the second arm: present now, absent
+        # 10m ago. Matched per series, then summed, so a new series beside an old one is caught too.
+        expr: |
+          (sum by (group_prefix, account, key_alias_class) (increase(litellm_scope_violation_total[10m])) > 0)
+          or
+          (sum by (group_prefix, account, key_alias_class) (litellm_scope_violation_total unless litellm_scope_violation_total offset 10m))
+        for: 0m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.account }} was reached by a key it is not for ({{ $labels.key_alias_class }})"
+          description: >-
+            A request to {{ $labels.group_prefix }} was served by the {{ $labels.account }} account for a key
+            marked {{ $labels.key_alias_class }}. The Vibe plan accounts are for the Vibe CLI and opencode-go
+            is for OpenCode: a key was copied to another harness, or a team holds the wrong access groups.

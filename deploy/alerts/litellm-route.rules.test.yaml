@@ -1,0 +1,31 @@
+# promtool test rules deploy/alerts/litellm-route.rules.test.yaml
+rule_files:
+  - litellm-route.rules.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      # A Pi key reaching the Vibe plan from minute 6: a violation.
+      - series: 'litellm_scope_violation_total{group_prefix="vibe", account="vibe", key_alias_class="other"}'
+        values: '_x5 1 2 3 3 3'
+      # No violation: a series that never moves does not alert.
+      - series: 'litellm_scope_violation_total{group_prefix="opencode-go", account="opencode-go", key_alias_class="free"}'
+        values: '4x11'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LiteLLMScopeViolation
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: LiteLLMScopeViolation
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              group_prefix: vibe
+              account: vibe
+              key_alias_class: other
+            exp_annotations:
+              summary: "vibe was reached by a key it is not for (other)"
+              description: >-
+                A request to vibe was served by the vibe account for a key
+                marked other. The Vibe plan accounts are for the Vibe CLI and opencode-go
+                is for OpenCode: a key was copied to another harness, or a team holds the wrong access groups.
