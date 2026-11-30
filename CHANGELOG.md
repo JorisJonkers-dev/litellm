@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/JorisJonkers-dev/litellm/compare/v1.20.0...v2.0.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* a caller that sends a tier name, `vibe-tier/*`, `opencode-go-tier/*`, `vibe-study/*`, `vibe-study-api/*` or a bare model name other than Claude's gets an error (a bare name that has a `paid/` group is an alias for one release), and the keys minted for the retired routes lose the groups they used.
+
+### Features
+
+* cut over to the shared route groups and drop the tier machinery ([#286](https://github.com/JorisJonkers-dev/litellm/issues/286)) ([c501ac0](https://github.com/JorisJonkers-dev/litellm/commit/c501ac0e8d7c5e5e351ae24ef3e0716c06bf6d39))
+
 ## [1.20.0](https://github.com/JorisJonkers-dev/litellm/compare/v1.19.0...v1.20.0) (2026-11-30)
 
 
