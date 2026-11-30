@@ -246,10 +246,8 @@ async function chatStatus(model) {
 
 const posts = (envName) => stubs[envName].seen.filter((seen) => seen.method === 'POST')
 
-// Until 2026-12-01 00:00 UTC a paid/<model> call tries the two general Mistral API keys first; from then on the Vibe
-// plan accounts serve only the Vibe CLI, so paid/ starts at opencode-go and never reaches them (config/account_budget.py
-// API_KEYS_FIRST_UNTIL). Either way, with opencode-go and the first key limited, the second key serves.
-const apiKeysFirst = Date.now() < Date.UTC(2026, 11, 1)
+// The Vibe plan accounts serve only the Vibe CLI, so paid/ starts at opencode-go and never reaches them
+// (config/account_budget.py VIBE_CLI_ONLY). With opencode-go and the first API key limited, the second key serves.
 const apiKeys = ['Bearer upstream-vibe-study-api', 'Bearer upstream-vibe-api']
 // LiteLLM's "no deployments" message lists every deployment cooling down anywhere, free copies included; leave it out.
 const withoutCooldownList = (body) => body.replace(/cooldown_list=\[[^\]]*\]/g, '')
@@ -273,10 +271,8 @@ test('paid/<model>: a limited first route falls through to the next paid route, 
     const failed = await chatStatus('paid/deepseek-v4.1-flash')
     assert.notEqual(failed.status, 200, failed.body)
     assert.doesNotMatch(withoutCooldownList(failed.body), /free\//)
-    if (!apiKeysFirst) {
-      const plans = posts('MISTRAL_API_BASE').slice(before).filter((call) => /upstream-vibe(-study)?$/.test(call.auth))
-      assert.deepEqual(plans, [], 'paid/ reached a Vibe plan account')
-    }
+    const plans = posts('MISTRAL_API_BASE').slice(before).filter((call) => /upstream-vibe(-study)?$/.test(call.auth))
+    assert.deepEqual(plans, [], 'paid/ reached a Vibe plan account')
   } finally {
     mistral.failAuth.clear()
     stubs.OPENCODE_GO_API_BASE.failAuth.clear()
@@ -286,12 +282,12 @@ test('paid/<model>: a limited first route falls through to the next paid route, 
 test('auto/<model>: the free group first, then the paid group when no free copy answers', async () => {
   // The free copies' hosts are unreachable in this test (the free routes have no stub), so every free attempt fails
   // and the call falls back to paid/glm-5.3-flash, which the stubs answer: first route first.
-  const firstPaid = apiKeysFirst ? 'MISTRAL_API_BASE' : 'OPENCODE_GO_API_BASE'
+  const firstPaid = 'OPENCODE_GO_API_BASE'
   const before = posts(firstPaid).length
   const answered = await chat('auto/glm-5.3-flash')
   assert.ok(answered.choices[0].message.content)
   const calls = posts(firstPaid).slice(before)
-  assert.equal(calls.at(-1).auth, apiKeysFirst ? apiKeys[0] : 'Bearer upstream-opencode-go')
+  assert.equal(calls.at(-1).auth, 'Bearer upstream-opencode-go')
   // The family alias walks the same chain.
   const viaFamily = posts(firstPaid).length
   await chat('auto/glm-flash')

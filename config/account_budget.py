@@ -47,12 +47,8 @@ SEED_TIMEOUT = 5.0  # seconds a request may wait for the spend log, once
 SEED_RETRY = 60.0  # seconds before a failed seed is tried again
 SEED_SQL = ('SELECT model_id, COALESCE(SUM(spend), 0) AS spend FROM "LiteLLM_SpendLogs" '
             'WHERE "startTime" >= $1::timestamp GROUP BY model_id')
-# Until this moment a paid/<model> call tries the general Mistral API keys first, each up to its own cap, to
-# use what is left of November's budget. After it the usual order applies without a release, and this can go.
-API_KEYS_FIRST_UNTIL = datetime.datetime(2026, 12, 1, tzinfo=UTC).timestamp()
-API_KEY_ACCOUNTS = ("vibe-study-api", "vibe-api")
-# From that same moment the Vibe plan accounts serve only the Vibe CLI (owner, 2026-11-30), so a paid/<model> call
-# (and an auto/<model> call falling through to it) no longer reaches them. Routes named for Vibe keep them.
+# The Vibe plan accounts serve only the Vibe CLI (owner, 2026-11-30), so a paid/<model> call (and an auto/<model>
+# call falling through to it) never reaches them; the chain starts at opencode-go. Routes named for Vibe keep them.
 VIBE_CLI_ONLY = ("vibe", "vibe-study")
 VIBE_CLI_ONLY_ERROR = "No deployments available for selected model: the Vibe plan accounts serve only the Vibe CLI"
 BUDGET_ERROR = "No deployments available for selected model, Try again in a moment: account budget"
@@ -179,17 +175,7 @@ class AccountBudget(CustomLogger):
         if not kept:
             spent = sorted({self.account_of(d) for d in healthy_deployments})
             raise ValueError(f"{BUDGET_ERROR} {spent}")
-        return self._api_keys_first(kept, request_kwargs)
-
-    def _api_keys_first(self, kept, request_kwargs):
-        # The router picks the lowest order of what is returned. A fallback to one order level (`_target_order`)
-        # needs that level's deployments, so it gets them all; so does a call whose keys are spent or cooling down.
-        if self.clock() >= API_KEYS_FIRST_UNTIL:
-            return self._without_vibe_plans(kept)
-        if (request_kwargs or {}).get("_target_order") is not None:
-            return kept
-        keys = [d for d in kept if self.account_of(d) in API_KEY_ACCOUNTS and str(d.get("model_name")).startswith("paid/")]
-        return keys or kept
+        return self._without_vibe_plans(kept)
 
     def _without_vibe_plans(self, kept):
         left = [d for d in kept if not (str(d.get("model_name")).startswith("paid/") and self.account_of(d) in VIBE_CLI_ONLY)]
