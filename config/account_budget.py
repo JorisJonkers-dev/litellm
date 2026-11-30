@@ -47,6 +47,10 @@ SEED_TIMEOUT = 5.0  # seconds a request may wait for the spend log, once
 SEED_RETRY = 60.0  # seconds before a failed seed is tried again
 SEED_SQL = ('SELECT model_id, COALESCE(SUM(spend), 0) AS spend FROM "LiteLLM_SpendLogs" '
             'WHERE "startTime" >= $1::timestamp GROUP BY model_id')
+# The Vibe plan accounts serve only the Vibe CLI (owner, 2026-11-30), so a paid/<model> call (and an auto/<model>
+# call falling through to it) never reaches them; the chain starts at opencode-go. Routes named for Vibe keep them.
+VIBE_CLI_ONLY = ("vibe", "vibe-study")
+VIBE_CLI_ONLY_ERROR = "No deployments available for selected model: the Vibe plan accounts serve only the Vibe CLI"
 BUDGET_ERROR = "No deployments available for selected model, Try again in a moment: account budget"
 
 
@@ -171,7 +175,13 @@ class AccountBudget(CustomLogger):
         if not kept:
             spent = sorted({self.account_of(d) for d in healthy_deployments})
             raise ValueError(f"{BUDGET_ERROR} {spent}")
-        return kept
+        return self._without_vibe_plans(kept)
+
+    def _without_vibe_plans(self, kept):
+        left = [d for d in kept if not (str(d.get("model_name")).startswith("paid/") and self.account_of(d) in VIBE_CLI_ONLY)]
+        if not left:
+            raise ValueError(VIBE_CLI_ONLY_ERROR)
+        return left
 
     async def async_log_success_event(self, kwargs, response_obj, start_time, end_time):
         params = kwargs.get("litellm_params") or {}

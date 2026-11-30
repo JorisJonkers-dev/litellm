@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.3](https://github.com/JorisJonkers-dev/litellm/compare/v1.18.2...v1.18.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep the Vibe plan accounts out of paid groups ([#269](https://github.com/JorisJonkers-dev/litellm/issues/269)) ([caea0d6](https://github.com/JorisJonkers-dev/litellm/commit/caea0d6f18f8ef3372ca410bbf911e183d0991a3))
+
 ## [1.18.2](https://github.com/JorisJonkers-dev/litellm/compare/v1.18.1...v1.18.2) (2026-11-28)
 
 

@@ -248,24 +248,37 @@ async function chatStatus(model) {
 
 const posts = (envName) => stubs[envName].seen.filter((seen) => seen.method === 'POST')
 
+// The Vibe plan accounts serve only the Vibe CLI, so paid/ starts at opencode-go and never reaches them
+// (config/account_budget.py VIBE_CLI_ONLY). With opencode-go and the first API key limited, the second key serves.
+const apiKeys = ['Bearer upstream-vibe-study-api', 'Bearer upstream-vibe-api']
+// LiteLLM's "no deployments" message lists every deployment cooling down anywhere, free copies included; leave it out.
+const withoutCooldownList = (body) => body.replace(/cooldown_list=\[[^\]]*\]/g, '')
+
 test('paid/<model>: a limited first route falls through to the next paid route, and never to a free group', async () => {
   // deepseek-v4.1-flash is served on vibe-study, vibe (the Mistral stub, told apart by key), opencode-go and the two API keys.
   const mistral = stubs.MISTRAL_API_BASE
   const before = posts('MISTRAL_API_BASE').length
-  mistral.failAuth.add('Bearer upstream-vibe-study')
+  mistral.failAuth.add(apiKeys[0])
+  stubs.OPENCODE_GO_API_BASE.failAuth.add('Bearer upstream-opencode-go')
   try {
     const answered = await chat('paid/deepseek-v4.1-flash')
     assert.ok(answered.choices[0].message.content)
     const calls = posts('MISTRAL_API_BASE').slice(before)
-    assert.deepEqual(calls.map((call) => call.auth), ['Bearer upstream-vibe-study', 'Bearer upstream-vibe'])
+    // Retries may ask the limited key more than once before the next one serves; only order and outcome are fixed.
+    const auths = calls.map((call) => call.auth)
+    assert.equal(auths[0], apiKeys[0], auths.join(', '))
+    assert.equal(auths.at(-1), apiKeys[1], auths.join(', '))
+    assert.ok(auths.every((auth) => apiKeys.includes(auth)), auths.join(', '))
     // Every paid route limited: the call fails, and a free copy (the free routes' hosts are unreachable here) is not tried.
+    mistral.failAuth.add('Bearer upstream-vibe-study')
     mistral.failAuth.add('Bearer upstream-vibe')
     mistral.failAuth.add('Bearer upstream-vibe-study-api')
     mistral.failAuth.add('Bearer upstream-vibe-api')
-    stubs.OPENCODE_GO_API_BASE.failAuth.add('Bearer upstream-opencode-go')
     const failed = await chatStatus('paid/deepseek-v4.1-flash')
     assert.notEqual(failed.status, 200, failed.body)
-    assert.doesNotMatch(failed.body, /free\//)
+    assert.doesNotMatch(withoutCooldownList(failed.body), /free\//)
+    const plans = posts('MISTRAL_API_BASE').slice(before).filter((call) => /upstream-vibe(-study)?$/.test(call.auth))
+    assert.deepEqual(plans, [], 'paid/ reached a Vibe plan account')
   } finally {
     mistral.failAuth.clear()
     stubs.OPENCODE_GO_API_BASE.failAuth.clear()
@@ -275,15 +288,16 @@ test('paid/<model>: a limited first route falls through to the next paid route, 
 test('auto/<model>: the free group first, then the paid group when no free copy answers', async () => {
   // The free copies' hosts are unreachable in this test (the free routes have no stub), so every free attempt fails
   // and the call falls back to paid/glm-5.3-flash, which the stubs answer: first route first.
-  const before = posts('MISTRAL_API_BASE').length
+  const firstPaid = 'OPENCODE_GO_API_BASE'
+  const before = posts(firstPaid).length
   const answered = await chat('auto/glm-5.3-flash')
   assert.ok(answered.choices[0].message.content)
-  const calls = posts('MISTRAL_API_BASE').slice(before)
-  assert.equal(calls.at(-1).auth, 'Bearer upstream-vibe-study')
+  const calls = posts(firstPaid).slice(before)
+  assert.equal(calls.at(-1).auth, 'Bearer upstream-opencode-go')
   // The family alias walks the same chain.
-  const viaFamily = posts('MISTRAL_API_BASE').length
+  const viaFamily = posts(firstPaid).length
   await chat('auto/glm-flash')
-  assert.equal(posts('MISTRAL_API_BASE').length, viaFamily + 1)
+  assert.equal(posts(firstPaid).length, viaFamily + 1)
   // free/ alone never reaches a paid deployment: with no free copy answering, it fails and no Mistral request goes out.
   const mistralBefore = posts('MISTRAL_API_BASE').length
   const free = await chatStatus('free/glm-5.3-flash')
