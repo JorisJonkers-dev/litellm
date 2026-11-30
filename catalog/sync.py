@@ -45,8 +45,8 @@ canonical model (matched by canonical_name(), whatever the provider calls it) is
 "free/<canonical>" group, ordered by allowance, each copy with its own cooldown, so a 429 falls
 through to the next free copy. assert_free_groups() fails the run when a copy in it is not zero-cost.
 
-Tier groups: catalog/routing.json's `tier_groups` define the callable tier-* names and their ordered
-steps; validate_tiers() checks them and `--render-tiers` renders them into config/config.yaml.
+Aliases: `--render-aliases` renders the family aliases, the deprecated bare-name aliases (each retired bare
+canonical name answers as paid/<model> for one release) and the auto fallbacks into config/config.yaml.
 
 The sync sends no chat request by itself: a request spends a free tier's daily quota. A model's state comes from
 the live listing (a free call), the public catalogue models.dev joined by id, and real traffic through the proxy
@@ -239,6 +239,8 @@ FREE_ACCESS_GROUP = "free"
 GOOGLE_FREE_ROUTE = "google-free"
 # The access group every other deployment carries, and every key holds.
 CANONICAL_ACCESS_GROUP = "canonical"
+# The routes whose deployments are still a bare canonical group (`claude-*` behind `anthropic`, `qwen3:32b` on the local server).
+BARE_ROUTES = frozenset({"local", "anthropic"})
 # The generated deployments: a file in the litellm repository, refreshed by a pull request.
 MODELS_PATH = "config/models.generated.yaml"
 CONFIG_FILE_PATH = "config/config.yaml"
@@ -332,7 +334,7 @@ FREE_TIMEOUT = 300  # seconds a free deployment may take to finish an answer (li
 FREE_STREAM_TIMEOUT = 25
 CLOUDFLARE_IDLE_LIMIT = 100  # seconds Cloudflare lets a proxied request stay silent before it answers 524
 # seconds a streamed answer of any deployment that is not a free copy may go silent before it is dropped: the
-# direct model names, paid/<model> and the paid tier steps (not the GPU workstation's local/ route). Paid copies
+# paid/<model> and the other paid groups (not the GPU workstation's local/ route). Paid copies
 # are fewer and steadier than free ones, so they get a little longer, still inside CLOUDFLARE_IDLE_LIMIT for the
 # first attempt and router_settings.num_retries more.
 PAID_STREAM_TIMEOUT = 30
@@ -1140,7 +1142,7 @@ def free_chat(route, chosen, rules):
 
 # Router endpoints that pick a different model per request: not one model, so never a free group.
 FREE_ROUTER_NAMES = frozenset({"free", "auto", "router"})
-# A free router endpoint (OpenRouter's `openrouter/free`) is not a model and has no free/<model> group. A tier may still
+# A free router endpoint (OpenRouter's `openrouter/free`) is not a model and has no free/<model> group. A caller may still
 # list it as a last free step under its own name, "free-router/<route>" (routing.json `free_routers`): the one other
 # name that holds a free copy. It is the access group `free` alone, a zero cost and its route's free limits.
 FREE_ROUTER_PREFIX = "free-router/"
@@ -1360,7 +1362,7 @@ def account_budgets(rules):
     """route -> {max_budget, budget_duration, account}: the cap of the paid account each route bills.
 
     `accounts` in routing.json names, per account, the routes that bill it, its cap and its window. A
-    route has at most one account. Every deployment of every route of an account (and its tier copies
+    route has at most one account. Every deployment of every route of an account (in every group it is in
     and its route wildcard in config.yaml) carries model_info.account, and config/account_budget.py keeps
     one counter per account from the response cost of each call. The deployment's own max_budget and
     budget_duration stay as a per-deployment backstop (LiteLLM's own counter, which opens its window at the
@@ -1604,7 +1606,9 @@ def plan_groups(catalogue, rules):
         levels = sorted({rank.get(route, unranked)[0] for route in normal})
         order_of = {level: index + 1 for index, level in enumerate(levels)}
         planned = []
-        for route in sorted(normal):
+        # The bare canonical group is Claude's (behind `anthropic`) and the local workstation's; every other route is
+        # reached only as vibe/, vibe-api/, opencode-go/ or paid/<model> (the retired bare names are aliases, see bare_aliases).
+        for route in sorted(normal & BARE_ROUTES):
             order, weight = order_of[rank.get(route, unranked)[0]], rank.get(route, unranked)[1]
             planned.append((route, order, weight))
         for route, order, weight in planned:
@@ -1614,8 +1618,6 @@ def plan_groups(catalogue, rules):
         specs.extend(free_group(key, members, by_route, rules))
     for router_name, (router, chosen) in sorted(router_members.items()):
         specs.append(free_router_deployment(router_name, router, chosen, by_route, rules))
-    if rules.get("tier_groups"):
-        specs.extend(tier_copies(specs, rules))
     specs.extend(paid_groups(paid_members, by_route, rules))
     specs.extend(route_group_specs(route_members, by_route, rules))
     # A group of one deployment has nothing to fall back to: it must cool down on a 402 or 429
@@ -1636,8 +1638,6 @@ def plan_groups(catalogue, rules):
             spec["model_info"]["allowed_fails_policy"] = {**spec["model_info"].get("allowed_fails_policy", {}), **extra}
     specs.extend(auto_groups(specs))
     assert_free_groups(specs)
-    assert_tier_copies(specs, rules)
-    assert_no_tier_shadow(specs, rules)
     assert_paid_groups(specs, rules)
     assert_route_groups(specs, rules)
     assert_auto_groups(specs)
@@ -1755,7 +1755,7 @@ def route_groups(rules):
         routes = entry.get("routes") if isinstance(entry, dict) else None
         if not routes or not isinstance(routes, list) or not entry.get("access_group"):
             raise RuntimeError(f"route_groups.{prefix} must give routes and an access_group")
-        if prefix in (FREE_GROUP, PAID_GROUP, AUTO_GROUP) or prefix.startswith(("tier-", "free")):
+        if prefix in (FREE_GROUP, PAID_GROUP, AUTO_GROUP) or prefix.startswith("free"):
             raise RuntimeError(f"route_groups.{prefix} is a reserved prefix")
         for route in routes:
             if kinds.get(route) in (None, "openrouter") or route in FREE_ONLY:
@@ -2003,151 +2003,56 @@ def render_models(deployments):
     return f"{MODELS_HEADER}\n{MODELS_NOTE}\n{json.dumps(document, indent=2)}\n"
 
 
-# The cost class of a callable model name, by its prefix. A tier step declares its class and
-# validate_tiers() checks the declaration against this table, so a paid step cannot be written down
-# as free: "free/" names only ever resolve to zero-cost deployments (assert_free_groups).
-STEP_CLASS_PREFIXES = {"free/": "free", FREE_ROUTER_PREFIX: "free", "vibe-tier/": "vibe", "opencode-go-tier/": "go"}
-# A paid tier step is never a route wildcard (vibe/*, opencode-go/*; those carry the account's cap too, but a
-# tier step names a copy so the key's access group decides what it reaches). It is "<route>-tier/<upstream id>", a
-# deployment that is a copy of the route's own budgeted deployment with the SAME model_info.id, because
-# LiteLLM keeps spend per deployment id: a tier call and a direct call draw on one budget. The copy's
-# access group is "<route>-tier", so a key reaches it by holding that group and never by `vibe/*`.
-TIER_ROUTES = {"vibe-tier": "vibe", "opencode-go-tier": "opencode-go"}
-TIERS_BEGIN = "  # BEGIN tiers"
-TIERS_NOTE = " (rendered from catalog/routing.json by `python3 catalog/sync.py --render-tiers`; do not edit by hand)"
-TIERS_END = "  # END tiers"
+ROUTER_BEGIN = "  # BEGIN aliases"
+ROUTER_NOTE = " (rendered from catalog/routing.json by `python3 catalog/sync.py --render-aliases`; do not edit by hand)"
+ROUTER_END = "  # END aliases"
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
+BARE_ALIASES_NOTE = (
+    "    # DEPRECATED, delete this block one release after the release that introduced it (the route cutover, `feat!:` in\n"
+    "    # CHANGELOG.md): the bare canonical names are no longer deployed (they let any `canonical` key reach a plan account\n"
+    "    # under a neutral name), so each answers as paid/<model> meanwhile. Claude stays bare behind `anthropic`, local is unchanged."
+)
 
 
-# The one tier whose chain may hold an opt_in_only model: it is the opt-in escalation tier.
-OPT_IN_TIER = "tier-strong-open"
-# The access group of the opt-in tier copies. They are NOT in the shared vibe-tier / opencode-go-tier groups, which
-# every other tier key holds: only the tier-strong-open key holds this one, so no other key can call an opt-in model.
-OPT_IN_ACCESS_GROUP = "strong-open-tier"
+def bare_aliases(names):
+    """{bare name: paid/<name>} for every paid/<model> group whose bare canonical name is no longer a group.
 
-
-def step_class(model):
-    """The cost class a callable model name belongs to, or None when no prefix names one."""
-    for prefix, cost in STEP_CLASS_PREFIXES.items():
-        if model.startswith(prefix):
-            return cost
-    return None
-
-
-def tier_chains(rules):
-    """Every tier as its flat, ordered list of steps ({"model", "cost"}), a nested tier expanded in place.
-
-    A step is {"model": <callable name>, "cost": <class>} or {"tier": <other tier>}, which splices that
-    tier's own steps in at that position. A model already in the chain keeps its first place, so a
-    ladder that loops back (tier-go-cheap naming tier-vibe) cannot repeat a model, and a tier that
-    names itself through others is rejected.
+    The bare canonical groups of a non-Claude, non-local model are not deployed; for one release each is an alias of
+    its paid/<model> group (owner decision, agent-kit docs/model-gateway/routes.md section 10). A name that is a group
+    (a local model, Claude) is never aliased. A model with no paid/ group (a Mistral embedding) has no alias.
     """
-    groups = (rules or {}).get("tier_groups") or {}
-
-    def expand(name, trail):
-        if name not in groups:
-            raise RuntimeError(f"tier {name} is not defined in the routing rules")
-        if name in trail:
-            raise RuntimeError("tier cycle: " + " -> ".join([*trail, name]))
-        steps = []
-        for step in groups[name].get("steps") or []:
-            steps.extend(expand(step["tier"], [*trail, name]) if "tier" in step else [step])
-        return steps
-
-    chains = {}
-    for name in groups:
-        seen, chain = set(), []
-        for step in expand(name, []):
-            if step["model"] not in seen:
-                seen.add(step["model"])
-                chain.append(step)
-        chains[name] = chain
-    return chains
+    present = set(names)
+    out = {}
+    for name in sorted(present):
+        prefix, _, model = name.partition("/")
+        if prefix == PAID_GROUP and model and model not in present and not model.startswith("claude"):
+            out[model] = name
+    return out
 
 
-def validate_tiers(rules):
-    """Check the tier definitions; raise RuntimeError naming the first thing wrong.
+def router_settings(rules, names=()):
+    """The router settings rendered into config.yaml: {"model_group_alias", "bare_aliases", "fallbacks"}.
 
-    Each step's declared cost class must be the class its name's prefix gives; no step may cost more than
-    its tier's ceiling (so tier-free, ceiling "free", holds only free/* names and can never reach a
-    paid deployment); an opt-in-only model (rules["opt_in_only"], by canonical name) is in no chain but
-    tier-strong-open's, which is itself the opt-in escalation tier (owner, 2026-11-18);
-    a tier name is no planned model group (assert_no_tier_shadow(), against the real plan); and each tier's key_models cover every step, because a
-    key reaches a name only by holding it or its access group ("free", "vibe-tier", "opencode-go-tier")
-    and a fallback the key does not hold is skipped.
+    The family aliases (`<prefix>/<family>` -> the newest model of the family), the deprecated bare-name aliases and
+    the auto fallbacks (auto/<model> -> paid/<model>). No default_fallbacks, ever: one stray entry would send every
+    free group to a paid group.
     """
-    rules = rules or {}
-    classes = list(rules.get("tier_cost_classes") or [])
-    opt_in = set(rules.get("opt_in_only") or [])
-    groups = rules.get("tier_groups") or {}
-    for name, chain in tier_chains(rules).items():
-        if not name.startswith("tier-"):
-            raise RuntimeError(f"tier {name} must be named tier-<name>")
-        ceiling = groups[name].get("ceiling")
-        if ceiling not in classes:
-            raise RuntimeError(f"tier {name} has no valid ceiling")
-        keys = groups[name].get("key_models") or []
-        if not chain or name not in keys:
-            raise RuntimeError(f"tier {name} needs steps, and its key_models must name it")
-        for step in chain:
-            model, cost = step["model"], step.get("cost")
-            if cost not in classes or cost != step_class(model):
-                raise RuntimeError(f"tier {name}: step {model} declares cost {cost}, its name is class {step_class(model)}")
-            if classes.index(cost) > classes.index(ceiling):
-                raise RuntimeError(f"tier {name}: step {model} ({cost}) is above the tier's ceiling {ceiling}")
-            if name != OPT_IN_TIER and canonical_name(None, model.split("/", 1)[1], rules) in opt_in:
-                raise RuntimeError(f"tier {name}: {model} is opt-in only and may be in {OPT_IN_TIER} alone")
-            opt_in_step = canonical_name(None, model.split("/", 1)[1], rules) in opt_in
-            if opt_in_step:
-                # An opt-in copy is in its own access group, not the shared one of its prefix.
-                reached = any(model == key or key == OPT_IN_ACCESS_GROUP for key in keys)
-            else:
-                reached = any(model == key or key == model.split("/", 1)[0] or (key == FREE_ACCESS_GROUP and cost == "free")
-                              for key in keys)
-            if not reached:
-                raise RuntimeError(f"tier {name}: key_models do not reach step {model}")
-        if name != OPT_IN_TIER and OPT_IN_ACCESS_GROUP in keys:
-            raise RuntimeError(f"tier {name}: key_models hold {OPT_IN_ACCESS_GROUP}, which only {OPT_IN_TIER} may")
-
-
-def assert_no_tier_shadow(specs, rules):
-    """Fail the sync when a planned model group is named like a tier.
-
-    model_group_alias would shadow the group, and a key granted that name would be rerouted down the tier's chain.
-    """
-    clash = sorted({spec["name"] for spec in specs} & set((rules or {}).get("tier_groups") or {}))
-    if clash:
-        raise RuntimeError("a model group is named like a tier: " + ", ".join(clash))
-
-
-def tier_router_settings(rules, names=()):
-    """The router settings that make the tiers callable: {"model_group_alias", "fallbacks"}.
-
-    A tier name is an alias of its first step's group, and the rest of its chain is the ordered
-    fallback list under the tier's own name (LiteLLM looks fallbacks up by the requested name,
-    alias included; tests/test_tiers.py runs it). No default_fallbacks, ever: one stray entry would
-    send every free group to a paid tier.
-    """
-    validate_tiers(rules)
-    chains = tier_chains(rules)
     aliases = family_aliases(names, rules)
-    return {
-        "model_group_alias": {**{name: chain[0]["model"] for name, chain in chains.items()}, **aliases},
-        "fallbacks": [{name: [step["model"] for step in chain[1:]]} for name, chain in chains.items() if len(chain) > 1]
-        + auto_fallbacks(names, aliases),
-    }
+    return {"model_group_alias": aliases, "bare_aliases": bare_aliases(names), "fallbacks": auto_fallbacks(names, aliases)}
 
 
-def render_tier_block(rules, names=None):
-    """The lines config/config.yaml holds inside router_settings: the tiers, the family aliases and the auto fallbacks.
+def render_router_block(rules, names=None):
+    """The lines config/config.yaml holds inside router_settings: the aliases and the auto fallbacks.
 
     `names` are the model group names of the generated models file (default: the file beside config.yaml)."""
-    settings = tier_router_settings(rules, generated_names() if names is None else names)
-    lines = [TIERS_BEGIN + TIERS_NOTE, "  model_group_alias:"]
+    settings = router_settings(rules, generated_names() if names is None else names)
+    lines = [ROUTER_BEGIN + ROUTER_NOTE, "  model_group_alias:"]
     lines += [f"    {json.dumps(name)}: {json.dumps(target)}" for name, target in settings["model_group_alias"].items()]
+    lines.append(BARE_ALIASES_NOTE)
+    lines += [f"    {json.dumps(name)}: {json.dumps(target)}" for name, target in settings["bare_aliases"].items()]
     lines.append("  fallbacks:")
     lines += [f"    - {json.dumps(entry)}" for entry in settings["fallbacks"]]
-    lines.append(TIERS_END)
+    lines.append(ROUTER_END)
     return "\n".join(lines)
 
 
@@ -2157,73 +2062,12 @@ def generated_names():
         return group_names(handle.read())
 
 
-def splice_tier_block(config_text, rules, names=None):
-    """config.yaml's text with the rendered tier block in place of the marked one."""
-    start, end = config_text.find(TIERS_BEGIN), config_text.find(TIERS_END)
+def splice_router_block(config_text, rules, names=None):
+    """config.yaml's text with the rendered alias block in place of the marked one."""
+    start, end = config_text.find(ROUTER_BEGIN), config_text.find(ROUTER_END)
     if start < 0 or end < start:
-        raise RuntimeError("config.yaml has no tiers block between its BEGIN and END markers")
-    return config_text[:start] + render_tier_block(rules, names) + config_text[end + len(TIERS_END):]
-
-
-def tier_copies(specs, rules):
-    """The budgeted deployment each paid tier step is served by: a copy of the route's own deployment.
-
-    A step "vibe-tier/<id>" or "opencode-go-tier/<id>" is the route's canonical deployment of that
-    upstream id, renamed to the step and given the access group "<prefix>". It keeps its model_info.id,
-    budget and cooldown, so the spend of a tier call and of a direct call share one counter.
-    A step whose model the plan has no canonical deployment for gets no copy: the name is then unknown to
-    the router, which skips the step. It is never served by a wildcard, which carries no budget.
-    """
-    copies, seen = [], set()
-    for chain in tier_chains(rules).values():
-        for step in chain:
-            prefix, _, upstream_id = step["model"].partition("/")
-            route = TIER_ROUTES.get(prefix)
-            if not route or step["model"] in seen:
-                continue
-            seen.add(step["model"])
-            for spec in specs:
-                if (spec["route"], spec["upstream_id"]) == (route, upstream_id) and spec["model_info"]["access_groups"] == [CANONICAL_ACCESS_GROUP]:
-                    copy = copy_module.deepcopy(spec)
-                    copy["name"] = step["model"]
-                    copy["order"], copy["weight"] = 1, 1
-                    copy["litellm_params"]["order"], copy["litellm_params"]["weight"] = 1, 1
-                    copy["litellm_params"]["stream_timeout"] = PAID_STREAM_TIMEOUT
-                    opt_in = canonical_name(None, upstream_id, rules) in set(rules.get("opt_in_only") or [])
-                    copy["model_info"]["access_groups"] = [OPT_IN_ACCESS_GROUP if opt_in else prefix]
-                    copy["model_info"].pop("allowed_fails_policy", None)
-                    copies.append(copy)
-                    break
-    return copies
-
-
-def assert_tier_copies(specs, rules):
-    """Fail the sync when a tier copy is not the budgeted deployment of its route (same id, same cap)."""
-    budgets = account_budgets(rules)
-    by_id = {spec["model_info"]["id"]: spec for spec in specs if spec["name"].split("/", 1)[0] not in TIER_ROUTES}
-    for spec in specs:
-        prefix = spec["name"].split("/", 1)[0]
-        if prefix not in TIER_ROUTES:
-            continue
-        route, params = TIER_ROUTES[prefix], spec["litellm_params"]
-        origin = by_id.get(spec["model_info"]["id"])
-        budget = budgets.get(route) or {}
-        problems = []
-        if spec["route"] != route or origin is None:
-            problems.append("it is not a copy of a deployment of its route")
-        if not budget or (params.get("max_budget"), params.get("budget_duration")) != (budget.get("max_budget"), budget.get("budget_duration")):
-            problems.append("it does not carry the route's budget")
-        if origin is not None and origin["litellm_params"].get("max_budget") != params.get("max_budget"):
-            problems.append("its budget differs from the deployment it shares an id with")
-        if problems:
-            raise RuntimeError(f"{spec['model_info']['id']} may not serve {spec['name']}: " + "; ".join(problems))
-
-
-def missing_tier_steps(deployments, rules):
-    """Steps of the tiers whose group the plan does not (yet) hold: a free/<canonical> group, or a paid
-    step's budgeted copy. The router skips an unknown step and the next one serves; the run says so."""
-    names = {spec["name"] for spec in deployments}
-    return sorted({step["model"] for chain in tier_chains(rules).values() for step in chain if step["model"] not in names})
+        raise RuntimeError("config.yaml has no aliases block between its BEGIN and END markers")
+    return config_text[:start] + render_router_block(rules, names) + config_text[end + len(ROUTER_END):]
 
 
 def record_groups(deployments):
@@ -2788,11 +2632,11 @@ def main(argv=None, env=None, http=None, now=None):
     ap.add_argument("--output", default="model-catalog.json", help="where the catalogue is written when it is not published")
     ap.add_argument("--probe", action="append", default=[], metavar="ROUTE/MODEL",
                     help="send one real chat request to this model (debugging; it spends the provider's quota)")
-    ap.add_argument("--render-tiers", action="store_true", help="rewrite the tiers block of config/config.yaml from routing.json and exit")
+    ap.add_argument("--render-aliases", action="store_true", help="rewrite the aliases block of config/config.yaml from routing.json and exit")
     args = ap.parse_args(argv)
-    if args.render_tiers:
+    if args.render_aliases:
         with open(CONFIG_PATH) as handle:
-            updated = splice_tier_block(handle.read(), load_rules())
+            updated = splice_router_block(handle.read(), load_rules())
         with open(CONFIG_PATH, "w") as handle:
             handle.write(updated)
         return 0
@@ -2821,13 +2665,10 @@ def main(argv=None, env=None, http=None, now=None):
     # overview renders: both come from the same plan, so the page and the file cannot disagree.
     try:
         deployments = plan_groups(catalogue, rules)
-        validate_tiers(rules)
     except RuntimeError as error:
-        # A free group with a paid copy, or a tier chain that breaks its own rules, fails the run.
+        # A free group with a paid copy, or a group that breaks its own rules, fails the run.
         print(f"catalog: {error}", file=sys.stderr)
         return 1
-    for step in missing_tier_steps(deployments, rules):
-        print(f"catalog: tier step {step} has no group in this plan; the router skips it", file=sys.stderr)
     catalogue["groups"] = record_groups(deployments)
     # A run that listed nothing at all is a failed run, so the scheduled Process shows red.
     failed = stats["listed"] == 0
@@ -2877,7 +2718,7 @@ def main(argv=None, env=None, http=None, now=None):
         try:
             names = group_names(text)
             if publish_models(models_repo, models_token, text, http, env, catalogue.get("free_candidates") or {},
-                              lambda current: splice_tier_block(current, rules, names)):
+                              lambda current: splice_router_block(current, rules, names)):
                 print(f"catalog: opened or updated the models pull request on {models_repo}")
             else:
                 print(f"catalog: {models_repo} already holds the generated deployments")

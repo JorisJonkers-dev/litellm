@@ -97,11 +97,15 @@ class Accounts(unittest.TestCase):
 
     def test_the_route_wildcards_name_their_account(self):
         config = (ROOT / "config" / "config.yaml").read_text()
-        for route in ("vibe", "vibe-study", "vibe-api", "vibe-study-api", "opencode-go"):
-            # vibe/* and vibe-api/* are two deployments of one name (first account order 1): one block each, the route's own among them
-            blocks = [chunk for chunk in config.split("\n  - ") if chunk.startswith(f"model_name: {route}/*\n")]
-            self.assertTrue(blocks, route)
-            self.assertTrue(any(f"model_info: {{ account: {route}," in block for block in blocks), route)
+        # vibe/* and vibe-api/* are two deployments of one name (first account order 1), opencode-go/* one: each account's
+        # wildcard names it. vibe-study/* and vibe-study-api/* are gone (callers use the shared groups).
+        for group, accounts in (("vibe", ("vibe-study", "vibe")), ("vibe-api", ("vibe-study-api", "vibe-api")), ("opencode-go", ("opencode-go",))):
+            blocks = [chunk for chunk in config.split("\n  - ") if chunk.startswith(f"model_name: {group}/*\n")]
+            self.assertEqual(len(blocks), len(accounts), group)
+            for account in accounts:
+                self.assertTrue(any(f"model_info: {{ account: {account}," in block for block in blocks), account)
+        for gone in ("vibe-study/*", "vibe-study-api/*"):
+            self.assertNotIn(f"model_name: {gone}", config)
         self.assertIn("account_budget.account_budget", config)
         self.assertIn("COPY config/account_budget.py", (ROOT / "Dockerfile").read_text())
 
@@ -235,10 +239,10 @@ CAPPED = dict(RULES, accounts={
 SCENARIOS = {
     # Every scenario is a process of its own. A token costs 0.01 and an answer has more than 5, so one answer
     # spends the 0.05 cap.
-    "model_a_then_model_b_of_the_account": ["vibe-tier/mistral-small-2603", "vibe-tier/zai-glm-5-3-flash", "vibe/wild", "glm-5.3-flash"],
-    "other_accounts_unaffected": ["vibe-tier/mistral-small-2603", "vibe-tier/zai-glm-5-3-flash", "vibe-study-probe", "mimo-v2.6-flash"],
-    "wildcard_spend_counts": ["vibe/wild", "vibe-tier/zai-glm-5-3-flash", "glm-5.3-flash"],
-    "direct_spend_counts_for_tier": ["glm-5.3-flash", "vibe-tier/mistral-small-2603"],
+    "model_a_then_model_b_of_the_account": ["vibe/glm-5.3-flash", "vibe/mistral-small", "vibe/mistral-small", "vibe/wild"],
+    "other_accounts_unaffected": ["vibe/glm-5.3-flash", "vibe/glm-5.3-flash", "vibe-study-probe", "paid/mimo-v2.6-flash"],
+    "wildcard_spend_counts": ["vibe/wild", "vibe/glm-5.3-flash", "vibe/glm-5.3-flash"],
+    "route_group_and_paid_share_one_cap": ["opencode-go/mimo-v2.6-flash", "paid/mimo-v2.6-flash"],
 }
 
 
@@ -283,8 +287,9 @@ class SharedCounter(unittest.TestCase):
         done = subprocess.run([sys.executable, "-W", "ignore", __file__, name], capture_output=True, text=True, check=True)
         return json.loads(done.stdout.strip().splitlines()[-1])
 
-    def test_spending_the_cap_through_one_model_blocks_the_other_models_tier_copies_and_wildcard_of_the_account(self):
-        self.assertEqual(self.answers("model_a_then_model_b_of_the_account"), ["ok", "ERR", "ERR", "ERR"])
+    def test_spending_the_cap_through_one_model_blocks_the_account_in_every_other_group_and_the_wildcard(self):
+        # vibe's cap is spent by glm; the second call falls to vibe-study (its own cap), the third finds both spent.
+        self.assertEqual(self.answers("model_a_then_model_b_of_the_account"), ["ok", "ok", "ERR", "ERR"])
 
     def test_another_account_is_not_blocked(self):
         self.assertEqual(self.answers("other_accounts_unaffected"), ["ok", "ERR", "ok", "ok"])
@@ -292,8 +297,8 @@ class SharedCounter(unittest.TestCase):
     def test_a_wildcard_call_counts_against_the_account(self):
         self.assertEqual(self.answers("wildcard_spend_counts"), ["ok", "ERR", "ERR"])
 
-    def test_a_direct_call_and_a_tier_copy_draw_on_one_cap(self):
-        self.assertEqual(self.answers("direct_spend_counts_for_tier"), ["ok", "ERR"])
+    def test_a_route_group_call_and_a_paid_call_draw_on_one_cap(self):
+        self.assertEqual(self.answers("route_group_and_paid_share_one_cap"), ["ok", "ERR"])
 
 
 def hook_at(moment, caps=None):
@@ -311,6 +316,8 @@ class VibePlansOutOfPaid(unittest.TestCase):
     """A paid/ call never reaches the Vibe plan accounts, which serve only the Vibe CLI; a real Router, the upstream mocked."""
 
     NOW = datetime.datetime(2026, 12, 1, 12, tzinfo=UTC)
+    # The plan accounts are no longer in paid/ (routing.json paid_route_order); the filter stays as defence in depth, so
+    # this test still puts them in the group to prove it.
     ORDER = [("vibe-study", 1), ("vibe", 2), ("opencode-go", 3), ("vibe-study-api", 4), ("vibe-api", 5)]
 
     def ask(self, hook, group="paid/m", failing=(), error="litellm.RateLimitError", routes=None):
@@ -344,7 +351,7 @@ class VibePlansOutOfPaid(unittest.TestCase):
             self.ask(hook_at(self.NOW), routes=[("vibe-study", 1), ("vibe", 2)])
 
     def test_routes_outside_paid_keep_the_vibe_plans(self):
-        for group in ("vibe/m", "vibe-study/m", "tier-vibe", "mistral-small"):
+        for group in ("vibe/m", "vibe/mistral-small"):
             self.assertEqual(self.ask(hook_at(self.NOW), group=group), "vibe-study", group)
 
 

@@ -1,4 +1,4 @@
-"""Requested tier against the deployment that served it, as a Prometheus series and spend-log metadata.
+"""Requested group against the deployment that served it, as a Prometheus series and spend-log metadata.
 
 LiteLLM's own prometheus callback already labels the request series with `requested_model`,
 `model_id` and `api_provider`, and the spend log stores the served `model_group`, `model_id` and
@@ -10,10 +10,11 @@ Series, per served request and per failed attempt:
 
   litellm_tier_served_total{requested_group, api_key_alias, api_provider, model_id, priced, fallback, outcome}
 
-  requested_group  the five estate tiers as such (`tier-free`, ...; any other `tier-` name is `tier-other`), a bare
-                   canonical name as `canonical`; any
-                   `<route>/<id>` request collapses to `<route>/*`, so a wildcard route cannot mint
-                   a series per model id a client sends. `free/<canonical>` becomes `free/*`.
+  requested_group  the group prefix the caller asked for, as `<prefix>/*` (`free/*`, `paid/*`, `auto/*`, `vibe/*`,
+                   `vibe-api/*`, `opencode-go/*`, `local/*`), so a caller cannot mint a series per model id it
+                   sends; a name with no prefix (Claude, a deprecated bare alias) is `canonical`. The metric and
+                   the module keep the name `tier` for the alert rules and dashboards that read the series; the
+                   estate's tiers are gateway chains now, so the group is the only thing the proxy can name.
   model_id         the serving deployment (the generated config's `model_info.id`)
   api_provider     the serving deployment's LiteLLM provider (mistral, openrouter, gemini, ...)
   priced           "true" when the deployment has a price. An explicit input or output cost on the
@@ -36,16 +37,12 @@ from prometheus_client import Counter
 
 METRIC = "litellm_tier_served"
 LABELS = ("requested_group", "api_key_alias", "api_provider", "model_id", "priced", "fallback", "outcome")
-# The tiers the estate names (agent-kit docs/LITELLM.md); any other `tier-` name is `tier-other`.
-TIERS = frozenset({"tier-free", "tier-vibe", "tier-go-cheap", "tier-strong-open", "tier-review"})
 
 
 def requested_group(requested: Any) -> str:
     """A bounded label for the model name the caller asked for."""
     if not isinstance(requested, str) or not requested:
         return "unknown"
-    if requested.startswith("tier-"):
-        return requested if requested in TIERS else "tier-other"
     if "/" in requested:
         return f"{requested.split('/', 1)[0]}/*"
     return "canonical"
@@ -125,7 +122,7 @@ def describe(kwargs: dict, result: Any = None) -> dict:
 
 
 # One series for the process: a second instance of the callback must not register it again.
-SERVED = Counter(METRIC, "Requests served, by requested tier and by the deployment that served them", LABELS)
+SERVED = Counter(METRIC, "Requests served, by requested group and by the deployment that served them", LABELS)
 
 
 class TierTelemetry(CustomLogger):

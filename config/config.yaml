@@ -1,12 +1,14 @@
-# Model routes. A caller sends a canonical model name (mistral-large, glm-5.3, claude-sonnet-4-5)
-# or <route>/<upstream model id>. Two layers answer it:
+# Model routes. A caller sends <group>/<model> (vibe/glm-5.3, vibe-api/mistral-large-4, opencode-go/glm-5.3,
+# paid/glm-5.3, free/gpt-oss-120b, auto/glm-5.3, local/<model>) or claude-sonnet-4-5 (behind the `anthropic` access
+# group); a bare canonical name of any other model is a deprecated alias of paid/<model> for one release. Two layers answer it:
 #   - the deployments catalog/sync.py generates into config/models.generated.yaml, included below:
-#     one per (canonical model, account) the catalogue probed usable, grouped by canonical name and
+#     one per (canonical model, account) the catalogue probed usable, grouped as vibe/, vibe-api/,
+#     opencode-go/, paid/, free/ and auto/ <model> (bare only for Claude and the local server) and
 #     ordered by catalog/routing.json. The sync opens a pull request against this repository, so a
 #     route changes only when that pull request is merged and the image is redeployed. Nothing is
 #     written to the proxy's database.
-#   - the flat catch-all wildcards at the end, one per account, so an id the catalogue has not
-#     deployed yet still reaches its provider.
+#   - the flat catch-all wildcards at the end (vibe/*, vibe-api/*, opencode-go/*, local/*), so an id
+#     the catalogue has not deployed yet still reaches its provider.
 # Credentials live in credential_list, one entry per account, and a deployment names its entry with
 # litellm_params.litellm_credential_name. LiteLLM sends no credentials at all when the name does not
 # exist, so tests/config.test.mjs fails on a dangling name. Every value is an environment name.
@@ -14,10 +16,10 @@
 # so no key changes when a deployment is added. Each cheap agent id gets its own virtual key
 # (docs/LITELLM.md in agent-kit) restricted to its route and capped with max_budget.
 #
-#   vibe/*, vibe-study/*          the two Vibe plans (Mistral); vibe/* holds both, vibe-study first
-#   vibe-api/*, vibe-study-api/*  the two general Mistral API keys: more models, per token; the last
-#                                 resort, deployed only for models no other route serves; vibe-api/*
-#                                 holds both, vibe-study-api first
+#   vibe/*                        the two Vibe plans (Mistral), vibe-study first: the only place a plan
+#                                 account is deployed (access group vibe-cli, the Vibe CLI's key)
+#   vibe-api/*                    the two general Mistral API keys: more models, per token; holds
+#                                 both, vibe-study-api first
 #   opencode-go/*                 the OpenCode Go subscription, through LiteLLM's own opencode_go
 #                                 provider: it picks the API family (Chat Completions, Responses,
 #                                 Messages, Gemini) per model and prices every request from its
@@ -160,18 +162,12 @@ model_list:
   - model_name: vibe/*
     litellm_params: { model: mistral/*, litellm_credential_name: vibe, order: 2 }
     model_info: { account: vibe, health_check_model: mistral/mistral-small-latest }
-  - model_name: vibe-study/*
-    litellm_params: { model: mistral/*, litellm_credential_name: vibe-study }
-    model_info: { account: vibe-study, health_check_model: mistral/mistral-small-latest }
   - model_name: vibe-api/*
     litellm_params: { model: mistral/*, litellm_credential_name: vibe-study-api, order: 1 }
     model_info: { account: vibe-study-api, health_check_model: mistral/mistral-small-latest }
   - model_name: vibe-api/*
     litellm_params: { model: mistral/*, litellm_credential_name: vibe-api, order: 2 }
     model_info: { account: vibe-api, health_check_model: mistral/mistral-small-latest }
-  - model_name: vibe-study-api/*
-    litellm_params: { model: mistral/*, litellm_credential_name: vibe-study-api }
-    model_info: { account: vibe-study-api, health_check_model: mistral/mistral-small-latest }
   - model_name: opencode-go/*
     litellm_params: { model: opencode_go/*, litellm_credential_name: opencode-go, extra_headers: { x-opencode-session: litellm-proxy } }
     model_info: { account: opencode-go, health_check_model: opencode_go/glm-5.3-flash }
@@ -191,7 +187,7 @@ litellm_settings:
   # blanks prompts and responses in every logging callback, the OTel spans included.
   turn_off_message_logging: true
   # Prometheus (open source in this release) and OpenTelemetry traces.
-  # tier_telemetry.py (shipped beside this file) adds litellm_tier_served_total: requested tier
+  # tier_telemetry.py (shipped beside this file) adds litellm_tier_served_total: the requested group
   # against the serving deployment, priced or not, fallback or not; and the same record in the spend log.
   # account_budget.py (shipped beside this file) caps each paid account once across its deployments, from
   # catalog/routing.json `accounts`: see AGENTS.md, Budgets.
@@ -254,19 +250,13 @@ router_settings:
     RateLimitErrorRetries: 2
     TimeoutErrorRetries: 2
     InternalServerErrorRetries: 2
-  # Tier names (tier-free, tier-vibe, tier-go-cheap, tier-strong-open, tier-review): each is an alias of
-  # its first step, and its other steps are its ordered fallbacks. The tiers are defined in
-  # catalog/routing.json (tier_groups) and this block is rendered from them. There is no
-  # default_fallbacks, and no fallbacks entry for a free/* group: nothing reachable from a free
-  # group ends at a paid deployment. enforce_fallback_model_access (on by default) skips a step the
-  # calling key does not hold, which is how a key's models list stops a chain.
-  # BEGIN tiers (rendered from catalog/routing.json by `python3 catalog/sync.py --render-tiers`; do not edit by hand)
+  # Aliases and fallbacks, rendered from catalog/routing.json below. The family aliases (free|paid|auto|vibe|vibe-api|
+  # opencode-go/<family>) point at the newest model of a family; the deprecated bare-name aliases answer a retired bare
+  # canonical name as paid/<model>; an auto/<model> group falls back to paid/<model>. There is no default_fallbacks, and
+  # no fallbacks entry for a free/* group: nothing reachable from a free group ends at a paid deployment.
+  # enforce_fallback_model_access (on by default) skips a step the calling key does not hold.
+  # BEGIN aliases (rendered from catalog/routing.json by `python3 catalog/sync.py --render-aliases`; do not edit by hand)
   model_group_alias:
-    "tier-free": "free/hy4-flash"
-    "tier-vibe": "vibe-tier/deepseek-v4-1-flash-1017"
-    "tier-go-cheap": "opencode-go-tier/deepseek-v4.1-flash"
-    "tier-strong-open": "opencode-go-tier/qwen4-max"
-    "tier-review": "free/nemotron-3-ultra-550b-a55b"
     "free/deepseek-flash": "free/deepseek-v4.1-flash"
     "free/deepseek-pro": "free/deepseek-v4-pro"
     "free/glm": "free/glm-5.3"
@@ -292,12 +282,46 @@ router_settings:
     "vibe-api/mistral-large": "vibe-api/mistral-large-4"
     "opencode-go/deepseek-flash": "opencode-go/deepseek-v4.1-flash"
     "opencode-go/glm-flash": "opencode-go/glm-5.3-flash"
+    # DEPRECATED, delete this block one release after the release that introduced it (the route cutover, `feat!:` in
+    # CHANGELOG.md): the bare canonical names are no longer deployed (they let any `canonical` key reach a plan account
+    # under a neutral name), so each answers as paid/<model> meanwhile. Claude stays bare behind `anthropic`, local is unchanged.
+    "codestral": "paid/codestral"
+    "deepseek-v4.1-flash": "paid/deepseek-v4.1-flash"
+    "gemini-decision-1": "paid/gemini-decision-1"
+    "glm-5": "paid/glm-5"
+    "glm-5.3": "paid/glm-5.3"
+    "glm-5.3-flash": "paid/glm-5.3-flash"
+    "gpt-6-luna": "paid/gpt-6-luna"
+    "hy3": "paid/hy3"
+    "hy4-preview": "paid/hy4-preview"
+    "jev-1.14.0": "paid/jev-1.14.0"
+    "kimi-k2.7-code": "paid/kimi-k2.7-code"
+    "longcat-2.5": "paid/longcat-2.5"
+    "magistral-medium": "paid/magistral-medium"
+    "magistral-small": "paid/magistral-small"
+    "mimo-v2.6-flash": "paid/mimo-v2.6-flash"
+    "mimo-v2.6-pro": "paid/mimo-v2.6-pro"
+    "minimax-m3.1-flash": "paid/minimax-m3.1-flash"
+    "ministral-14b": "paid/ministral-14b"
+    "ministral-3b": "paid/ministral-3b"
+    "ministral-8b": "paid/ministral-8b"
+    "mistral-code": "paid/mistral-code"
+    "mistral-code-fim": "paid/mistral-code-fim"
+    "mistral-large-4": "paid/mistral-large-4"
+    "mistral-large-4-0": "paid/mistral-large-4-0"
+    "mistral-medium": "paid/mistral-medium"
+    "mistral-medium-3": "paid/mistral-medium-3"
+    "mistral-medium-3.5": "paid/mistral-medium-3.5"
+    "mistral-small": "paid/mistral-small"
+    "mistral-vibe-cli-fast": "paid/mistral-vibe-cli-fast"
+    "mistral-vibe-cli-with-tools": "paid/mistral-vibe-cli-with-tools"
+    "muse-spark-1.2": "paid/muse-spark-1.2"
+    "muse-spark-1.3": "paid/muse-spark-1.3"
+    "qwen3.8-flash": "paid/qwen3.8-flash"
+    "step-5-preview": "paid/step-5-preview"
+    "voxtral-small": "paid/voxtral-small"
+    "zai-glm": "paid/zai-glm"
   fallbacks:
-    - {"tier-free": ["free/longcat-2.5", "free/beam-1.0-501b-a23b", "free/glm-4.7-flash", "free/qwen3.8-27b", "free-router/openrouter"]}
-    - {"tier-vibe": ["vibe-tier/zai-glm-5-3-flash", "vibe-tier/mistral-small-2603", "opencode-go-tier/deepseek-v4.1-flash", "opencode-go-tier/glm-5.3-flash", "opencode-go-tier/mimo-v2.6-flash"]}
-    - {"tier-go-cheap": ["opencode-go-tier/glm-5.3-flash", "opencode-go-tier/mimo-v2.6-flash"]}
-    - {"tier-strong-open": ["vibe-tier/zai-glm-5-3", "opencode-go-tier/kimi-k3.1-pro", "opencode-go-tier/gpt-6-luna", "vibe-tier/deepseek-v4-1-flash-1017", "vibe-tier/zai-glm-5-3-flash", "vibe-tier/mistral-small-2603", "opencode-go-tier/deepseek-v4.1-flash", "opencode-go-tier/glm-5.3-flash", "opencode-go-tier/mimo-v2.6-flash"]}
-    - {"tier-review": ["free/gemma-4-31b-it", "free/glm-4.7-flash", "free/gpt-oss-120b", "vibe-tier/deepseek-v4-1-flash-1017", "vibe-tier/zai-glm-5-3-flash", "opencode-go-tier/qwen3.8-flash", "opencode-go-tier/minimax-m3.1-flash", "opencode-go-tier/mimo-v2.6-flash"]}
     - {"auto/codestral": ["paid/codestral"]}
     - {"auto/deepseek-v4.1-flash": ["paid/deepseek-v4.1-flash"]}
     - {"auto/gemini-decision-1": ["paid/gemini-decision-1"]}
@@ -320,7 +344,7 @@ router_settings:
     - {"auto/glm": ["paid/glm-5.3"]}
     - {"auto/glm-flash": ["paid/glm-5.3-flash"]}
     - {"auto/mistral-large": ["paid/mistral-large-4"]}
-  # END tiers
+  # END aliases
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

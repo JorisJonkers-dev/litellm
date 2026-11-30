@@ -54,8 +54,15 @@ class Violations(unittest.TestCase):
             self.ask("vibe/m", account, alias="vibe-cli@host", team="vibe-cli")
         self.ask("vibe/m", "vibe", alias="vibe-cli@host")   # the alias alone marks it
         self.ask("vibe/m", "vibe", team="vibe-cli")         # so does the team alone
-        self.ask("vibe/m", "vibe", alias="vibe@host")       # the key minted before `vibe-cli`
         self.assertEqual(count(), before)
+
+    def test_the_retired_vibe_keys_are_no_longer_allowed(self):
+        # Only `vibe-cli` marks the Vibe CLI: the keys minted as vibe and vibe-study before it are retired, so they count.
+        for alias in ("vibe@host", "vibe-study@host"):
+            before = count(group_prefix="vibe", account="vibe", key_alias_class="other")
+            self.ask("vibe/m", "vibe", alias=alias)
+            self.assertEqual(count(group_prefix="vibe", account="vibe", key_alias_class="other"), before + 1, alias)
+        self.assertEqual(ra.VIBE_CLI, frozenset({"vibe-cli"}))
 
     def test_another_harness_on_a_plan_account_is_counted(self):
         before = count(group_prefix="vibe", account="vibe-study", key_alias_class="opencode")
@@ -66,15 +73,21 @@ class Violations(unittest.TestCase):
         b = count(group_prefix="canonical", account="vibe", key_alias_class="local")
         self.ask("mistral-small", "vibe", alias="local@host")
         self.assertEqual(count(group_prefix="canonical", account="vibe", key_alias_class="local"), b + 1)
-        b = count(group_prefix="tier", account="vibe", key_alias_class="none")
-        self.ask("tier-vibe", "vibe")  # a key with neither alias nor team (the master key)
-        self.assertEqual(count(group_prefix="tier", account="vibe", key_alias_class="none"), b + 1)
+        b = count(group_prefix="canonical", account="vibe", key_alias_class="none")
+        self.ask("tier-vibe", "vibe")  # a key with neither alias nor team (the master key); the tier names are no prefix now
+        self.assertEqual(count(group_prefix="canonical", account="vibe", key_alias_class="none"), b + 1)
 
     def test_opencode_go_is_for_opencode(self):
         before = count(account="opencode-go")
-        for alias in ("opencode@host", "auto@host", "opencode-go@host"):
+        for alias in ("opencode@host", "auto@host"):
             self.ask("opencode-go/m", "opencode-go", alias=alias)
         self.assertEqual(count(account="opencode-go"), before)
+        # The keys minted before the cutover (opencode-go, paid) are retired: only `opencode` and `auto` are allowed.
+        for alias in ("opencode-go@host", "paid@host"):
+            b = count(group_prefix="opencode-go", account="opencode-go", key_alias_class="other")
+            self.ask("opencode-go/m", "opencode-go", alias=alias)
+            self.assertEqual(count(group_prefix="opencode-go", account="opencode-go", key_alias_class="other"), b + 1, alias)
+        self.assertEqual(ra.OPENCODE, frozenset({"opencode", "auto"}))
         b = count(group_prefix="opencode-go", account="opencode-go", key_alias_class="vibe-cli")
         self.ask("opencode-go/m", "opencode-go", alias="vibe-cli@host", team="vibe-cli")
         self.assertEqual(count(group_prefix="opencode-go", account="opencode-go", key_alias_class="vibe-cli"), b + 1)

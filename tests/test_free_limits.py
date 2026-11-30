@@ -214,7 +214,7 @@ class Nvidia(unittest.TestCase):
 
 
 class OpenRouterFree(unittest.TestCase):
-    """OpenRouter's free models: every free chat model plans, the router endpoint is a last tier step, all say free."""
+    """OpenRouter's free models: every free chat model plans, the router endpoint is a free group of its own, all say free."""
     ROUTER = "free-router/openrouter"
 
     def specs(self, *extra):
@@ -270,20 +270,11 @@ class OpenRouterFree(unittest.TestCase):
                 sync.free_routers({"free_routers": bad})
         self.assertEqual(list(sync.free_routers(REAL)), [self.ROUTER])
 
-    def test_tier_free_ends_on_the_router_and_stays_free(self):
-        chain = sync.tier_chains(REAL)["tier-free"]
-        self.assertEqual(chain[-1], {"model": self.ROUTER, "cost": "free"})
-        self.assertEqual({step["cost"] for step in chain}, {"free"})
-        sync.validate_tiers(REAL)
-        for tier in ("tier-vibe", "tier-go-cheap", "tier-strong-open", "tier-review"):
-            self.assertNotIn(self.ROUTER, [s["model"] for s in sync.tier_chains(REAL)[tier]])
-        rules = copy.deepcopy(REAL)
-        rules["tier_groups"]["tier-free"]["steps"][-1]["cost"] = "vibe"
-        with self.assertRaises(RuntimeError):
-            sync.validate_tiers(rules)
-
-    def test_the_router_step_is_in_the_rendered_config(self):
-        self.assertIn('"free/qwen3.8-27b", "free-router/openrouter"]', (ROOT / "config" / "config.yaml").read_text())
+    def test_the_router_step_is_a_free_group_of_the_generated_file_and_no_fallback_of_the_config(self):
+        self.assertIn(self.ROUTER, {e["model_name"] for e in GENERATED})
+        from test_aliases import configured
+        alias, fallbacks = configured()
+        self.assertNotIn(self.ROUTER, list(alias.values()) + [step for entry in fallbacks for steps in entry.values() for step in steps])
 
     def test_every_free_deployment_is_labelled_free_with_its_limit(self):
         specs = self.specs()
@@ -295,7 +286,7 @@ class OpenRouterFree(unittest.TestCase):
             self.assertEqual((info["cost_class"], info["free_limit"]), ("free", limit), info["id"])
         # A route whose limits are not published still says so, and a paid deployment carries no such label.
         self.assertIn("not published", sync.free_limit_note("nvidia", {}))
-        paid = plan(("vibe", "mistral-large", "usable", {}), rules=dict(BASE_RULES))
+        paid = plan(("local", "qwen3:32b", "usable", {}), rules=dict(BASE_RULES))
         self.assertTrue(paid)
         for spec in paid:
             self.assertNotIn("free", spec["model_info"])
@@ -444,15 +435,6 @@ class Generated(unittest.TestCase):
                 self.assertEqual(spec["model_info"]["max_input_tokens"], 8192)
             elif spec["name"] == "free/deepseek-v4.1-flash":
                 self.assertNotIn("max_input_tokens", spec["model_info"], spec["route"])
-
-    def test_the_free_tier_steps_name_groups_the_catalogue_serves(self):
-        names = {e["model_name"] for e in GENERATED}
-        steps = [step["model"] for tier in REAL["tier_groups"].values() for step in tier["steps"]
-                 if step.get("model", "").startswith("free/")]
-        served = [step for step in steps if step in names]
-        self.assertGreaterEqual(len(served), 5, served)
-        for old in ("free/hy4-flash-free", "free/longcat-2.5-free", "free/beam-free", "free/gemma-4-31b"):
-            self.assertNotIn(old, steps)
 
     def test_the_proxy_loads_the_callback_and_enforces_deployment_limits(self):
         config = (ROOT / "config" / "config.yaml").read_text()

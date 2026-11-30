@@ -138,7 +138,7 @@ class FreeGroup(unittest.TestCase):
                     self.assertEqual(sync.main(["--output", "/nonexistent/out.json"], env={}, http=mock.Mock()), 1)
 
     def test_no_chain_reachable_from_a_free_group_ends_at_a_paid_deployment(self):
-        """A free/* group has no fallbacks of its own, and no tier chain it is in leaves its ceiling."""
+        """A free/* group has no fallbacks of its own, and nothing reachable from it is paid."""
         specs = plan(*free_models())
         free_names = {spec["name"] for spec in specs if spec["name"].startswith("free/")}
         # Every name in the group's own deployments is the free group: the router has nothing paid to fall to.
@@ -148,7 +148,7 @@ class FreeGroup(unittest.TestCase):
         config = (ROOT / "config" / "config.yaml").read_text()
         live = "\n".join(line for line in config.splitlines() if not line.lstrip().startswith("#"))
         self.assertNotIn("default_fallbacks", live)
-        # No fallbacks entry is keyed on a free/* group (tests/test_tiers.py covers the tier chains).
+        # No fallbacks entry is keyed on a free/* group (tests/test_aliases.py covers the rendered block).
         self.assertNotRegex(live, r'\{"?free/')
         self.assertNotIn("default_fallbacks", (ROOT / "config" / "models.generated.yaml").read_text())
         self.assertNotIn("default_fallbacks", json.dumps(sync.load_rules()))
