@@ -262,23 +262,16 @@ class Plan(unittest.TestCase):
         self.assertEqual(specs[0]["litellm_params"]["extra_body"],
                          {"provider": {"data_collection": "allow", "allow_fallbacks": False}})
 
-    def test_an_opencode_go_free_id_is_reachable_only_in_its_free_group(self):
+    def test_an_opencode_go_free_id_is_deployed_nowhere(self):
+        # OpenCode Zen serves it directly (owner, 2026-11-30); a copy behind the Go key would spend the Go allowance.
         cat = catalogue(
             ("opencode-go", "beam-free", "usable", {"free": True, "canonical_id": "acme/beam-1.0"}),
             ("opencode-go", "glm-4.6", "usable", {}),
         )
         specs = sync.plan_groups(cat, RULES)
         self.assertEqual([(s["name"], s["route"], s["model_info"]["access_groups"]) for s in specs], [
-            ("free/beam-1.0", "opencode-go", ["free"]),
             ("glm-4.6", "opencode-go", ["canonical"]),
         ])
-        free = specs[0]
-        self.assertNotIn("max_budget", free["litellm_params"])
-        self.assertNotIn("account", free["model_info"])
-        self.assertEqual((free["litellm_params"]["input_cost_per_token"], free["litellm_params"]["output_cost_per_token"]), (0, 0))
-        # No fixed cooldown: the provider's Retry-After decides, and config/free_limits.py keeps it out meanwhile.
-        self.assertNotIn("cooldown_time", free["litellm_params"])
-        self.assertEqual(free["litellm_params"]["extra_headers"], {"x-opencode-session": "litellm-proxy"})
 
     def test_an_opencode_go_free_id_never_joins_a_paid_group_of_the_same_model(self):
         cat = catalogue(
@@ -287,7 +280,6 @@ class Plan(unittest.TestCase):
         )
         specs = sync.plan_groups(cat, RULES)
         self.assertEqual([(s["name"], s["route"], s["model_info"]["access_groups"]) for s in specs], [
-            ("free/glm-4.6", "opencode-go", ["free"]),
             ("glm-4.6", "vibe", ["canonical"]),
         ])
 
@@ -808,8 +800,8 @@ class FreeExclusions(unittest.TestCase):
                                          self.rules)
                 self.assertEqual({s["route"] for s in specs}, {"vibe"})
                 self.assertFalse([s for s in specs if s["name"].startswith(("public/", "google-free/", "free/"))])
-                # The vibe copy also sits in its paid/<model> chain (by design); the canonical group is the one copy.
-                self.assertEqual(len([s for s in specs if not s["name"].startswith("paid/")]), 1)
+                # The vibe copy also sits in its paid/<model> chain and its vibe/<model> group (by design); the canonical group is the one copy.
+                self.assertEqual(len([s for s in specs if not s["name"].startswith(("paid/", "vibe/"))]), 1)
 
     def test_every_flash_lite_variant_stays_on_the_free_tier(self):
         for name in self.ALLOWED:

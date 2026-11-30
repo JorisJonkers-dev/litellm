@@ -91,15 +91,16 @@ class FreeGroup(unittest.TestCase):
             self.assertNotIn(spec["route"], ("vibe", "vibe-api"))
             self.assertNotIn("max_budget", spec["litellm_params"])
 
-    def test_a_free_id_on_a_paid_route_joins_with_an_explicit_zero_cost(self):
+    def test_a_free_id_on_a_paid_route_does_not_join(self):
+        # OpenCode Go's free ids are served by OpenCode Zen directly (owner, 2026-11-30): they spend the Go allowance
+        # here, so they are in no free group. Another provider's copy of the same model stays.
         specs = plan(("opencode-go", "beam-free", "usable", {"free": True}), ("opencode-go", "deepseek-v4.1-flash", "usable", {}),
                      ("openrouter", "beam-free", "usable", {"free": True}))
-        # "-free" only marks the free variant: both copies meet in free/beam.
         found = self.group(specs, "free/beam")
-        self.assertEqual({spec["route"] for spec in found}, {"opencode-go", "openrouter"})
-        self.assertTrue(all(spec["litellm_params"]["input_cost_per_token"] == 0 for spec in found))
-        # The paid id of the same route is not in any free group.
+        self.assertEqual({spec["route"] for spec in found}, {"openrouter"})
+        # The paid id of the same route is not in any free group either.
         self.assertEqual(self.group(specs, "free/deepseek-v4.1-flash"), [])
+        self.assertEqual(self.group(plan(("opencode-go", "beam-free", "usable", {"free": True})), "free/beam"), [])
 
     def test_a_route_outside_the_free_group_routes_never_joins_even_when_marked_free(self):
         # A paid route marked free by mistake (a rule edit) still never joins: only FREE_GROUP_ROUTES do, and the

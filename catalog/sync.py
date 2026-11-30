@@ -201,7 +201,7 @@ FREE_ACCESS_GROUPS = {entry["route"]: f"{entry['route']}-free-public" for entry 
 FREE_PRICED = frozenset()
 assert set(FREE_ACCESS_GROUPS) == FREE_ONLY
 # The routes whose deployments may join a shared "free/<canonical>" group (agent-kit#916, litellm#60):
-# the free-only routes that record a zero cost, plus the free ids of a paid route (FREE_ID_ROUTES).
+# the free-only routes that record a zero cost (and the Google free tier). A paid route's free ids (FREE_ID_ROUTES) are not.
 # A route that bills against a dollar allowance (FREE_PRICED) is never in it. The sync asserts the
 # zero cost of every deployment in the group (assert_free_groups), so a route added here by mistake
 # fails the run instead of putting a paid copy behind a free key.
@@ -221,7 +221,9 @@ GATED_ACCESS_GROUPS = {"anthropic": "anthropic"}
 FREE_ID_ROUTES = {"opencode-go": "opencode-go-free-public"}
 # The Google free tier joins too (owner, 2026-11-26): like every free route it is public work only.
 FREE_PUBLIC_ROUTES = frozenset({"google"})
-FREE_GROUP_ROUTES = (FREE_ONLY - FREE_PRICED) | frozenset(FREE_ID_ROUTES) | FREE_PUBLIC_ROUTES
+# OpenCode Go's own free ids are not in it (owner, 2026-11-30): OpenCode Zen serves them directly, and a copy here would
+# spend the Go allowance. Such an id is deployed in no group at all.
+FREE_GROUP_ROUTES = (FREE_ONLY - FREE_PRICED) | FREE_PUBLIC_ROUTES
 # A non-chat modality and the LiteLLM model_info.mode that marks it. Moderation is never deployed.
 MODES = {"embedding": "embedding", "ocr": "ocr", "transcription": "audio_transcription"}
 # A public route's deployment is a free tier whose prompts may be used for training: it cools down
@@ -1530,6 +1532,9 @@ def plan_groups(catalogue, rules):
     # paid/<model> -> route -> the chat copy that paid route serves of it, before backup_only drops any route
     paid_members = {}
     paid_order = paid_route_order(rules)
+    # route group prefix -> model -> route -> copy: the vibe/, vibe-api/ and opencode-go/ groups (routing.json route_groups)
+    route_members = {}
+    shared_groups = route_groups(rules)
     for name, routes in sorted(groups.items()):
         serving = set(routes)
         all_routes = set(routes)
@@ -1564,6 +1569,14 @@ def plan_groups(catalogue, rules):
             paid_serving &= only
         if paid_serving:
             paid_members[name] = {route: routes[route] for route in paid_serving}
+        # A route group holds every copy its routes serve, whatever backup_only says of the canonical group; a free id of a
+        # paid route is in none, and an exclusive model stays on its own routes.
+        for prefix, shared in shared_groups.items():
+            held = {route: routes[route] for route in shared["routes"] if route in routes and route not in own_group}
+            if only:
+                held = {route: copy for route, copy in held.items() if route in only}
+            if held:
+                route_members.setdefault(prefix, {})[name] = held
         if not serving:
             continue
         primary = primary_mode({route: routes[route] for route in serving})
@@ -1604,6 +1617,7 @@ def plan_groups(catalogue, rules):
     if rules.get("tier_groups"):
         specs.extend(tier_copies(specs, rules))
     specs.extend(paid_groups(paid_members, by_route, rules))
+    specs.extend(route_group_specs(route_members, by_route, rules))
     # A group of one deployment has nothing to fall back to: it must cool down on a 402 or 429
     # itself, which LiteLLM only does with an explicit allowed-fails entry.
     counts = {}
@@ -1625,6 +1639,7 @@ def plan_groups(catalogue, rules):
     assert_tier_copies(specs, rules)
     assert_no_tier_shadow(specs, rules)
     assert_paid_groups(specs, rules)
+    assert_route_groups(specs, rules)
     assert_auto_groups(specs)
     return sorted(specs, key=lambda spec: (spec["name"], spec["order"], spec["route"]))
 
@@ -1724,6 +1739,77 @@ def assert_paid_groups(specs, rules):
             raise RuntimeError(f"{info.get('id')} may not join {spec['name']}: " + "; ".join(problems))
 
 
+def route_groups(rules):
+    """The shared route groups (routing.json `route_groups`): prefix -> {"routes": [...], "access_group": "..."}.
+
+    `vibe/<model>` holds the two Vibe plan accounts (vibe-study first), `vibe-api/<model>` the two general Mistral API
+    keys (vibe-study-api first), `opencode-go/<model>` the Go account. The order of `routes` is the deployments' `order`.
+    Each route is in exactly one group; assert_route_groups() fails the plan on a copy that carries no account cap.
+    """
+    found = (rules or {}).get("route_groups") or {}
+    kinds = {entry["route"]: entry["kind"] for entry in ROUTES}
+    seen = {}
+    for prefix, entry in found.items():
+        if prefix.startswith("_"):
+            continue
+        routes = entry.get("routes") if isinstance(entry, dict) else None
+        if not routes or not isinstance(routes, list) or not entry.get("access_group"):
+            raise RuntimeError(f"route_groups.{prefix} must give routes and an access_group")
+        if prefix in (FREE_GROUP, PAID_GROUP, AUTO_GROUP) or prefix.startswith(("tier-", "free")):
+            raise RuntimeError(f"route_groups.{prefix} is a reserved prefix")
+        for route in routes:
+            if kinds.get(route) in (None, "openrouter") or route in FREE_ONLY:
+                raise RuntimeError(f"route_groups.{prefix} names {route}, which is not a paid route")
+            if route in seen:
+                raise RuntimeError(f"route {route} is in two route groups: {seen[route]} and {prefix}")
+            seen[route] = prefix
+    return {prefix: entry for prefix, entry in found.items() if not prefix.startswith("_")}
+
+
+def route_group_specs(members, by_route, rules):
+    """The vibe/, vibe-api/ and opencode-go/ groups: `members` is prefix -> model -> route -> the copy that route serves.
+
+    Each deployment is the route's own budgeted one (same model_info.id, account, budget and cooldown as its canonical and
+    paid copies), so a call through any group draws on one counter per account. `order` is the route's place in the group's
+    `routes` (1 first): the first account falling through to the second on a 402 or 429. The group holds the access group
+    the rules name and no other. A model whose mode differs from its name-mates gets `:<mode>` after its name, as
+    elsewhere.
+    """
+    shared = route_groups(rules)
+    budgets, cooldowns = account_budgets(rules), (rules or {}).get("cooldowns") or {}
+    specs = []
+    for prefix, models in sorted(members.items()):
+        routes = shared[prefix]["routes"]
+        for name, copies in sorted(models.items()):
+            primary = primary_mode(copies)
+            for route in sorted(copies, key=routes.index):
+                spec = deployment(group_name(name, copies[route]["modality"], primary, free_route=prefix), name, route, copies[route],
+                                  routes.index(route) + 1, 1, by_route[route], budget=budgets.get(route),
+                                  cooldown=cooldowns.get(route), stream_timeout=PAID_STREAM_TIMEOUT)
+                spec["model_info"]["access_groups"] = [shared[prefix]["access_group"]]
+                specs.append(spec)
+    return specs
+
+
+def assert_route_groups(specs, rules):
+    """Fail the sync when a deployment in a route group is not a budgeted copy of one of that group's routes."""
+    shared = route_groups(rules)
+    for spec in specs:
+        prefix = spec["name"].split("/", 1)[0]
+        if "/" not in spec["name"] or prefix not in shared:
+            continue
+        params, info = spec["litellm_params"], spec["model_info"]
+        problems = []
+        if spec["route"] not in shared[prefix]["routes"]:
+            problems.append("its route is not one of the group's routes")
+        if "max_budget" not in params or not info.get("account"):
+            problems.append("it is not budgeted under an account, so its cap is not counted")
+        if info.get("access_groups") != [shared[prefix]["access_group"]]:
+            problems.append("its access groups are not exactly the group's own")
+        if problems:
+            raise RuntimeError(f"{info.get('id')} may not join {spec['name']}: " + "; ".join(problems))
+
+
 AUTO_GROUP = "auto"
 # The access group of an auto/<model> group. Only a key for public repositories holds it: the free copies of an
 # auto group are public work (a free provider may train on the prompt), and its fallback is a paid group.
@@ -1794,7 +1880,7 @@ def group_names(models_text):
 def family_aliases(names, rules):
     """{alias: target} for the short family names: `<prefix>/<family>` points at the newest model of the family.
 
-    `names` are model group names; for each prefix (free, paid, auto) and family of rules["families"], the
+    `names` are model group names; for each prefix (free, paid, auto and each route group: vibe, vibe-api, opencode-go) and family of rules["families"], the
     members are the group names under that prefix matching the family's pattern, and the newest is the one with
     the largest version (its named group v, split on dots into numbers). A family without a member in a prefix has
     no alias there, and a family name that is itself a group (a versionless Mistral name) is that group, not an alias.
@@ -1802,7 +1888,7 @@ def family_aliases(names, rules):
     families = {name: pattern for name, pattern in ((rules or {}).get("families") or {}).items() if not name.startswith("_")}
     present = set(names)
     aliases = {}
-    for prefix in (FREE_GROUP, PAID_GROUP, AUTO_GROUP):
+    for prefix in (FREE_GROUP, PAID_GROUP, AUTO_GROUP, *route_groups(rules)):
         for family, pattern in families.items():
             alias = f"{prefix}/{family}"
             if alias in present:

@@ -11,7 +11,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 // Comments are prose; only the configuration itself is checked.
 const CONFIG = readFileSync(`${ROOT}/config/config.yaml`, 'utf8').replace(/^\s*#.*$/gm, '')
 const ROUTES = [...CONFIG.matchAll(/^ {2}- model_name: (\S+)$/gm)].map((match) => match[1])
-const WILDCARDS = [...CONFIG.matchAll(/^ {2}- model_name: (\S+)\n {4}litellm_params: \{ model: (\S+), litellm_credential_name: ([^\s,]+)(?:, extra_headers: \{ x-opencode-session: litellm-proxy \})?(?:, max_budget: [\d.]+, budget_duration: \w+)? \}/gm)]
+const WILDCARDS = [...CONFIG.matchAll(/^ {2}- model_name: (\S+)\n {4}litellm_params: \{ model: (\S+), litellm_credential_name: ([^\s,]+)(?:, extra_headers: \{ x-opencode-session: litellm-proxy \})?(?:, max_budget: [\d.]+, budget_duration: \w+)?(?:, order: \d+)? \}/gm)]
   .map((match) => ({ name: match[1], model: match[2], credential: match[3] }))
 const CREDENTIAL_BLOCK = CONFIG.slice(CONFIG.indexOf('credential_list:'), CONFIG.indexOf('model_list:'))
 const CREDENTIALS = [...CREDENTIAL_BLOCK.matchAll(/^ {2}- credential_name: (\S+)$/gm)].map((match) => match[1])
@@ -55,7 +55,8 @@ function dangling(deployments) {
 }
 
 test('every route is a flat catch-all wildcard the estate names', () => {
-  assert.deepEqual(ROUTES, ['vibe/*', 'vibe-study/*', 'vibe-api/*', 'vibe-study-api/*', 'opencode-go/*', 'local/*'])
+  // vibe/* and vibe-api/* are two deployments each (first account order 1, second order 2).
+  assert.deepEqual(ROUTES, ['vibe/*', 'vibe/*', 'vibe-study/*', 'vibe-api/*', 'vibe-api/*', 'vibe-study-api/*', 'opencode-go/*', 'local/*'])
   assert.deepEqual(WILDCARDS.map((wildcard) => wildcard.name), ROUTES)
 })
 
@@ -71,9 +72,21 @@ test('each wildcard hands the id to one provider through its own credential', ()
   }
   for (const wildcard of WILDCARDS) {
     assert.equal(wildcard.model, expected[wildcard.name], wildcard.name)
-    // The credential is the route, so a key cannot be pointed at another account's base.
+    // The credential is the route, so a key cannot be pointed at another account's base. The two shared groups are
+    // the exception: each holds both of its accounts, the first at order 1.
+    const shared = { 'vibe/*': ['vibe-study', 'vibe'], 'vibe-api/*': ['vibe-study-api', 'vibe-api'] }
+    if (shared[wildcard.name]) continue
     assert.equal(wildcard.credential, wildcard.name.replace('/*', ''), wildcard.name)
   }
+})
+
+test('vibe/* and vibe-api/* hold their two accounts, the first at order 1 and the second at order 2', () => {
+  const orders = [...CONFIG.matchAll(/^ {2}- model_name: (vibe\/\*|vibe-api\/\*)\n {4}litellm_params: \{ model: mistral\/\*, litellm_credential_name: ([^\s,]+), order: (\d+) \}\n {4}model_info: \{ account: ([^\s,]+),/gm)]
+    .map((match) => [match[1], match[2], Number(match[3]), match[4]])
+  assert.deepEqual(orders, [
+    ['vibe/*', 'vibe-study', 1, 'vibe-study'], ['vibe/*', 'vibe', 2, 'vibe'],
+    ['vibe-api/*', 'vibe-study-api', 1, 'vibe-study-api'], ['vibe-api/*', 'vibe-api', 2, 'vibe-api'],
+  ])
 })
 
 test('no Zen route, no catch-all wildcard and no paid OpenRouter wildcard', () => {
@@ -158,19 +171,13 @@ test('every anthropic deployment is gated behind the anthropic access group, nev
   assert.doesNotMatch(CONFIG, /model_name: anthropic\//)
 })
 
-test('every opencode-go -free id is a free/<model> copy alone in the free group, never in a paid group', () => {
-  // OpenCode Go serves its -free ids on a paid route: they join free/<model> only (AGENTS.md, "Free groups").
+test('no opencode-go -free id is deployed in any group: OpenCode Zen serves them directly', () => {
+  // They would spend the Go allowance, so they are in no free/<model> or paid group (owner, 2026-11-30).
   const free = DEPLOYMENTS.filter((deployment) => deployment.model_info?.route === 'opencode-go' && deployment.litellm_params.model.endsWith('-free'))
-  assert.ok(free.length > 0)
-  for (const deployment of free) {
-    assert.ok(deployment.model_name.startsWith('free/'), deployment.model_name)
-    assert.deepEqual(deployment.model_info.access_groups, ['free'], deployment.model_info.id)
-    assert.equal(deployment.litellm_params.input_cost_per_token, 0, deployment.model_info.id)
-    assert.equal(deployment.litellm_params.output_cost_per_token, 0, deployment.model_info.id)
-    assert.equal(deployment.litellm_params.max_budget, undefined, deployment.model_info.id)
-  }
+  assert.deepEqual(free.map((deployment) => deployment.model_info.id), [])
   assert.ok(!DEPLOYMENTS.some((deployment) => deployment.model_name.startsWith('opencode-go-free/')))
   assert.ok(!DEPLOYMENTS.some((deployment) => deployment.model_info.access_groups.includes('opencode-go-free-public')))
+  assert.ok(!DEPLOYMENTS.some((deployment) => deployment.model_name.startsWith('free/') && deployment.model_info.route === 'opencode-go'))
 })
 
 test('no openrouter deployment denies free-model training: the route is public work only', () => {

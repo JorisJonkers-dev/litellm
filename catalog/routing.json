@@ -27,6 +27,12 @@
   "api_only_routes": ["vibe-api", "vibe-study-api"],
   "public_routes": ["google"],
   "paid_route_order": ["vibe-study", "vibe", "opencode-go", "vibe-study-api", "vibe-api"],
+  "route_groups": {
+    "_source": "The shared route groups (agent-kit docs/model-gateway/routes.md, sections 3 and 8): <prefix>/<model> holds every copy the listed routes serve of the model, the first route at order 1, a spent or limited one falling to the next within the request. A copy is the route's own budgeted deployment (same model_info.id and account), so each account's cap is counted once however many groups it is in. A group holds its access group alone: vibe/ is the Vibe CLI's (the plan accounts are used by the Vibe CLI only), vibe-api/ is for any harness (general API keys), opencode-go/ is OpenCode's. Backup rules (backup_only) do not apply: the group lists what its routes serve.",
+    "vibe": {"routes": ["vibe-study", "vibe"], "access_group": "vibe-cli"},
+    "vibe-api": {"routes": ["vibe-study-api", "vibe-api"], "access_group": "vibe-api"},
+    "opencode-go": {"routes": ["opencode-go"], "access_group": "opencode-go"}
+  },
   "families": {
     "_source": "Short family names (litellm#941): free/<family>, paid/<family> and auto/<family> are aliases of the newest model of the family in that prefix. A model joins a family when its name matches the pattern; the named group v is its version (dots split it into numbers, the larger tuple is newer). A family name that is itself a model group (Mistral's versionless names) is that group and gets no alias.",
     "deepseek-flash": "^deepseek-v(?P<v>[0-9]+(?:\\.[0-9]+)*)-flash$",
@@ -88,7 +94,7 @@
     "groq": 1, "cloudflare": 2, "zai": 2, "google": 3, "kilo": 3, "ovh": 3, "nvidia": 3, "sealion": 3,
     "electronhub": 4, "unorouter": 5, "openrouter": 5, "poe": 5,
     "requesty": 6, "routeway": 6, "naga": 6, "bazaarlink": 6, "plugsky": 6, "airforce": 6,
-    "vercel": 7, "opencode-go": 7, "neosantara": 7, "typhoon": 7, "longcat": 7, "together": 7,
+    "vercel": 7, "neosantara": 7, "typhoon": 7, "longcat": 7, "together": 7,
     "gonka": 8, "cohere": 9
   },
   "free_limits": {

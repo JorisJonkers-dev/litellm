@@ -150,7 +150,7 @@ class FamilyAliases(unittest.TestCase):
             self.assertEqual(alias.partition("/")[0], target.partition("/")[0], alias)
             self.assertIn(target, NAMES)
             self.assertNotIn(alias, NAMES)
-            self.assertIn(alias.partition("/")[0], ("free", "paid", "auto"))
+            self.assertIn(alias.partition("/")[0], ("free", "paid", "auto", "vibe", "vibe-api", "opencode-go"))
         # the family list of the issue, all present in the rules
         families = {key for key in RULES["families"] if not key.startswith("_")}
         self.assertEqual(families, {"deepseek-flash", "deepseek-pro", "glm", "glm-flash", "mistral-large", "mistral-medium",

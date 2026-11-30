@@ -98,8 +98,10 @@ class Accounts(unittest.TestCase):
     def test_the_route_wildcards_name_their_account(self):
         config = (ROOT / "config" / "config.yaml").read_text()
         for route in ("vibe", "vibe-study", "vibe-api", "vibe-study-api", "opencode-go"):
-            block = config[config.index(f"- model_name: {route}/*\n"):].split("\n  - ")[0]
-            self.assertIn(f"model_info: {{ account: {route},", block, route)
+            # vibe/* and vibe-api/* are two deployments of one name (first account order 1): one block each, the route's own among them
+            blocks = [chunk for chunk in config.split("\n  - ") if chunk.startswith(f"model_name: {route}/*\n")]
+            self.assertTrue(blocks, route)
+            self.assertTrue(any(f"model_info: {{ account: {route}," in block for block in blocks), route)
         self.assertIn("account_budget.account_budget", config)
         self.assertIn("COPY config/account_budget.py", (ROOT / "Dockerfile").read_text())
 
