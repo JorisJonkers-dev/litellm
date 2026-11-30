@@ -210,12 +210,20 @@ test('a wildcard route passes any model id to its provider with that route\'s ow
 
 test('the tier names load and are served: an alias with ordered fallbacks, through the budgeted deployments', async () => {
   // The proxy started with config.yaml's router_settings tier block (model_group_alias and fallbacks).
-  // tier-go-cheap: its first two steps have no deployment, so the router skips them and the Go copy of
-  // mimo-v2.6-flash serves, with the opencode-go key, at the Go stub.
-  await chat('tier-go-cheap')
-  const go = stubs.OPENCODE_GO_API_BASE.seen.filter((seen) => seen.method === 'POST').at(-1)
-  assert.equal(go.model, 'mimo-v2.6-flash')
-  assert.equal(go.auth, 'Bearer upstream-opencode-go')
+  // tier-go-cheap: the steps without a deployment are skipped by the router, and the first step the generated
+  // catalogue does deploy serves, with the opencode-go key, at the Go stub.
+  const routing = JSON.parse(readFileSync(`${ROOT}/catalog/routing.json`, 'utf8'))
+  const generated = readFileSync(`${ROOT}/config/models.generated.yaml`, 'utf8')
+  const deployed = routing.tier_groups['tier-go-cheap'].steps.map((step) => step.model).find((name) => generated.includes(`"model_name": "${name}"`))
+  if (deployed) {
+    await chat('tier-go-cheap')
+    const go = stubs.OPENCODE_GO_API_BASE.seen.filter((seen) => seen.method === 'POST').at(-1)
+    assert.equal(go.model, deployed.split('/')[1])
+    assert.equal(go.auth, 'Bearer upstream-opencode-go')
+  } else {
+    // Go lists none of the tier's models (a model OpenCode Go dropped): there is nothing to serve, and the call fails.
+    assert.notEqual((await chatStatus('tier-go-cheap')).status, 200)
+  }
   // tier-vibe starts on Vibe Flash: the Vibe copy answers at the Mistral stub with the vibe key.
   await chat('tier-vibe')
   const vibe = stubs.MISTRAL_API_BASE.seen.filter((seen) => seen.method === 'POST').at(-1)
