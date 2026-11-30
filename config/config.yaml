@@ -283,9 +283,6 @@ router_settings:
     - {"auto/glm-5.3-flash": ["paid/glm-5.3-flash"]}
     - {"auto/gpt-6-luna": ["paid/gpt-6-luna"]}
     - {"auto/hy3": ["paid/hy3"]}
-    - {"auto/kimi-k2.7-code": ["paid/kimi-k2.7-code"]}
-    - {"auto/mimo-v2.6-flash": ["paid/mimo-v2.6-flash"]}
-    - {"auto/mimo-v2.6-pro": ["paid/mimo-v2.6-pro"]}
     - {"auto/minimax-m3.1-flash": ["paid/minimax-m3.1-flash"]}
     - {"auto/mistral-code": ["paid/mistral-code"]}
     - {"auto/mistral-code-fim": ["paid/mistral-code-fim"]}
