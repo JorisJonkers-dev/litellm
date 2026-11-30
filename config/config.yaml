@@ -14,9 +14,10 @@
 # so no key changes when a deployment is added. Each cheap agent id gets its own virtual key
 # (docs/LITELLM.md in agent-kit) restricted to its route and capped with max_budget.
 #
-#   vibe/*, vibe-study/*          the two Vibe plans (Mistral)
+#   vibe/*, vibe-study/*          the two Vibe plans (Mistral); vibe/* holds both, vibe-study first
 #   vibe-api/*, vibe-study-api/*  the two general Mistral API keys: more models, per token; the last
-#                                 resort, deployed only for models no other route serves
+#                                 resort, deployed only for models no other route serves; vibe-api/*
+#                                 holds both, vibe-study-api first
 #   opencode-go/*                 the OpenCode Go subscription, through LiteLLM's own opencode_go
 #                                 provider: it picks the API family (Chat Completions, Responses,
 #                                 Messages, Gemini) per model and prices every request from its
@@ -149,14 +150,24 @@ credential_list:
     credential_info: {}
 
 model_list:
+  # vibe/* and vibe-api/* are the shared route groups (catalog/routing.json route_groups): two deployments of one
+  # wildcard name, the first account at order 1 and the second at order 2, so an id the sync has not deployed yet
+  # follows the same rule as the generated vibe/<model> and vibe-api/<model> groups (tests/test_route_groups.py
+  # proves the pinned LiteLLM honours order across them, and that a limited first account falls to the second).
   - model_name: vibe/*
-    litellm_params: { model: mistral/*, litellm_credential_name: vibe }
+    litellm_params: { model: mistral/*, litellm_credential_name: vibe-study, order: 1 }
+    model_info: { account: vibe-study, health_check_model: mistral/mistral-small-latest }
+  - model_name: vibe/*
+    litellm_params: { model: mistral/*, litellm_credential_name: vibe, order: 2 }
     model_info: { account: vibe, health_check_model: mistral/mistral-small-latest }
   - model_name: vibe-study/*
     litellm_params: { model: mistral/*, litellm_credential_name: vibe-study }
     model_info: { account: vibe-study, health_check_model: mistral/mistral-small-latest }
   - model_name: vibe-api/*
-    litellm_params: { model: mistral/*, litellm_credential_name: vibe-api }
+    litellm_params: { model: mistral/*, litellm_credential_name: vibe-study-api, order: 1 }
+    model_info: { account: vibe-study-api, health_check_model: mistral/mistral-small-latest }
+  - model_name: vibe-api/*
+    litellm_params: { model: mistral/*, litellm_credential_name: vibe-api, order: 2 }
     model_info: { account: vibe-api, health_check_model: mistral/mistral-small-latest }
   - model_name: vibe-study-api/*
     litellm_params: { model: mistral/*, litellm_credential_name: vibe-study-api }
@@ -269,6 +280,16 @@ router_settings:
     "auto/glm": "auto/glm-5.3"
     "auto/glm-flash": "auto/glm-5.3-flash"
     "auto/mistral-large": "auto/mistral-large-4"
+    "vibe/deepseek-flash": "vibe/deepseek-v4.1-flash"
+    "vibe/glm": "vibe/glm-5.3"
+    "vibe/glm-flash": "vibe/glm-5.3-flash"
+    "vibe/mistral-large": "vibe/mistral-large-4"
+    "vibe-api/deepseek-flash": "vibe-api/deepseek-v4.1-flash"
+    "vibe-api/glm": "vibe-api/glm-5.3"
+    "vibe-api/glm-flash": "vibe-api/glm-5.3-flash"
+    "vibe-api/mistral-large": "vibe-api/mistral-large-4"
+    "opencode-go/deepseek-flash": "opencode-go/deepseek-v4.1-flash"
+    "opencode-go/glm-flash": "opencode-go/glm-5.3-flash"
   fallbacks:
     - {"tier-free": ["free/longcat-2.5", "free/beam-1.0-501b-a23b", "free/glm-4.7-flash", "free/qwen3.8-27b", "free-router/openrouter"]}
     - {"tier-vibe": ["vibe-tier/zai-glm-5-3-flash", "vibe-tier/mistral-small-2603", "opencode-go-tier/deepseek-v4.1-flash", "opencode-go-tier/glm-5.3-flash", "opencode-go-tier/mimo-v2.6-flash"]}

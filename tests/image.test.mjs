@@ -195,7 +195,10 @@ test('a key is read from a standard Authorization bearer, and x-litellm-api-key 
 })
 
 test('a wildcard route passes any model id to its provider with that route\'s own key', async () => {
-  for (const [route, { key, env }] of Object.entries(ROUTES)) {
+  // vibe/* and vibe-api/* hold two accounts each, the first at order 1: they answer with the first account's key.
+  const first = { vibe: 'vibe-study', 'vibe-api': 'vibe-study-api' }
+  for (const [route, { env }] of Object.entries(ROUTES)) {
+    const { key } = ROUTES[first[route] ?? route]
     const id = 'brand-new-model-1'
     await chat(`${route}/${id}`)
     const call = stubs[env].seen.filter((seen) => seen.method === 'POST').at(-1)
@@ -220,18 +223,17 @@ test('the tier names load and are served: an alias with ordered fallbacks, throu
   assert.equal(vibe.auth, 'Bearer upstream-vibe')
   // tier-review and tier-strong-open skip their absent steps the same way and are served by a paid copy.
   for (const tier of ['tier-review', 'tier-strong-open']) await chat(tier)
-  // tier-free starts on free/hy4-flash, whose only reachable copy here is OpenCode Go's free id: it answers
-  // with a "-free" id, and nothing paid answers it (no Mistral call, no priced Go model).
+  // tier-free starts on free/hy4-flash. OpenCode Go's own free id is no longer deployed (OpenCode Zen serves it), and
+  // the free routes' hosts are unreachable here, so nothing answers it: no Mistral call and no Go call at all.
   const mistralBefore = stubs.MISTRAL_API_BASE.seen.length
+  const goBefore = stubs.OPENCODE_GO_API_BASE.seen.length
   const free = await fetch(`${base}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'x-litellm-api-key': `Bearer ${MASTER}`, 'content-type': 'application/json' },
     body: JSON.stringify({ model: 'tier-free', messages: [{ role: 'user', content: 'x' }] }),
   })
-  if (free.status === 200) {
-    const served = stubs.OPENCODE_GO_API_BASE.seen.filter((seen) => seen.method === 'POST').at(-1)
-    assert.match(served.model, /-free$/)
-  }
+  assert.notEqual(free.status, 200)
+  assert.equal(stubs.OPENCODE_GO_API_BASE.seen.length, goBefore)
   assert.equal(stubs.MISTRAL_API_BASE.seen.length, mistralBefore)
 })
 
