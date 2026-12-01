@@ -219,14 +219,23 @@ class GeneratedFile(unittest.TestCase):
                 self.assertEqual((e["litellm_params"]["max_budget"], e["litellm_params"]["budget_duration"]), caps[account], e["model_info"]["id"])
 
     def test_the_family_aliases_of_the_new_groups_are_in_the_config(self):
-        for alias in ("vibe/deepseek-flash", "vibe/glm", "vibe/glm-flash", "vibe/mistral-large", "vibe-api/mistral-large",
-                      "vibe-api/glm-flash", "opencode-go/deepseek-flash", "opencode-go/glm-flash"):
-            self.assertRegex(CONFIG, rf'"{re.escape(alias)}": "')
+        """Derived from the generated groups, so a provider adding or dropping a model never breaks it."""
         names = {e["model_name"] for e in GENERATED}
-        for target in re.findall(r'^\s+"((?:vibe|vibe-api|opencode-go)/[^"]+)": "([^"]+)"$', CONFIG, re.M):
-            self.assertIn(target[1], names, target)
-        for group_name in ("vibe/mistral-small", "vibe/mistral-medium", "vibe/codestral", "vibe-api/mistral-small", "vibe-api/codestral"):
-            self.assertIn(group_name, names, group_name)  # a versionless name is the group itself, so it needs no alias
+        expected = {alias: target for alias, target in sync.family_aliases(names, REAL).items()
+                    if alias.split("/", 1)[0] in REAL["route_groups"]}
+        self.assertTrue(expected, "no route-group family alias derived from the generated file")
+        for alias, target in expected.items():
+            self.assertRegex(CONFIG, rf'"{re.escape(alias)}": "{re.escape(target)}"')
+        rendered = re.findall(r'^\s+"((?:vibe|vibe-api|opencode-go)/[^"]+)": "([^"]+)"$', CONFIG, re.M)
+        self.assertEqual(dict(rendered), expected)
+        for target in expected.values():
+            self.assertIn(target, names, target)
+        for prefix in REAL["route_groups"]:
+            for family in (f for f in REAL["families"] if not f.startswith("_")):
+                name = f"{prefix}/{family}"
+                # a family name is either an alias in the config or a group itself (a versionless name needs no alias)
+                if any(re.match(REAL["families"][family], n[len(prefix) + 1:]) for n in names if n.startswith(prefix + "/")):
+                    self.assertTrue(name in expected or name in names, name)
 
 
 def wildcards(prefix):

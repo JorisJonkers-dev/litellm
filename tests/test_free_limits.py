@@ -232,13 +232,15 @@ class OpenRouterFree(unittest.TestCase):
         # The music models are not chat.
         self.assertIsNotNone(sync.FREE_NON_CHAT.search("google/lyria-3-pro-preview"))
 
-    def test_the_generated_file_holds_all_ten_free_chat_models(self):
+    def test_the_generated_file_holds_the_openrouter_free_chat_models_and_the_router(self):
+        # Which ids OpenRouter lists free changes with the catalogue, so only the rules are checked: each is a free chat id, the router is no model.
         ids = {e["litellm_params"]["model"].removeprefix("openrouter/") for e in GENERATED
                if e["model_info"].get("route") == "openrouter" and e["model_name"].startswith("free/")}
-        self.assertEqual(len(ids), 10)
-        # The free router is the eleventh OpenRouter deployment, and no model.
+        self.assertTrue(ids)
+        for model_id in ids:
+            self.assertTrue(model_id.endswith(":free"), model_id)
+            self.assertIsNone(sync.FREE_NON_CHAT.search(model_id), model_id)
         self.assertIn("free-router/openrouter", {e["model_name"] for e in GENERATED if e["model_info"].get("route") == "openrouter"})
-        self.assertLessEqual({"particle-ai/particle-1:free", "nvidia/nemotron-3.5-super-vl:free"}, ids)
 
     def test_the_router_endpoint_is_no_model_group_but_one_free_router_step(self):
         specs = self.specs()
@@ -379,13 +381,14 @@ class Generated(unittest.TestCase):
             self.assertNotIn("max_budget", params, info["id"])
             self.assertNotIn("account", info, info["id"])
 
-    def test_the_owners_example_models_are_groups_across_providers(self):
+    def test_models_listed_by_several_providers_are_one_group_and_aliases_are_not_groups(self):
         sizes = {}
         for entry in self.free_entries():
             sizes[entry["model_name"]] = sizes.get(entry["model_name"], 0) + 1
-        for name in ("free/glm-4.7-flash", "free/gpt-oss-120b", "free/gemma-4-31b-it", "free/nemotron-3.5-lightning"):
-            self.assertGreaterEqual(sizes.get(name, 0), 3, name)
-        self.assertNotIn("free/gemma-4-31b", sizes)
+        self.assertGreaterEqual(max(sizes.values()), 3, "no free group spans three providers")
+        # A spelling the free aliases merge is no group of its own (the catalogue decides which of them are listed at all).
+        for spelling in (k for k in (REAL.get("free_aliases") or {}) if not k.startswith("_")):
+            self.assertNotIn(f"free/{spelling}", sizes)
 
     # Near misses the audit kept apart on purpose, with the reason (see AGENTS.md, Free groups).
     KEPT_APART = {
@@ -402,28 +405,47 @@ class Generated(unittest.TestCase):
     }
 
     def test_no_free_group_is_a_near_miss_of_another(self):
-        """Two free groups whose ids differ only by a date stamp, punctuation or a variant marker are one model or a listed exception."""
+        """Two free groups whose ids differ only by punctuation or a variant marker are one model or a listed exception.
+
+        A date stamp is a release: `codestral` or `mistral-large` (a moving alias a provider keeps pointing at its newest
+        release) and `codestral-2508` (that release, pinned) are different groups by design, and so are two stamps. So a
+        provider listing a new bare alias, or a new dated release, never fails this; only the same stamp spelled two ways does.
+        """
         import re
-        def loose(name):
+        def key(name):
             name = re.sub(r"free$", "", name.split(":")[0])
-            name = re.sub(r"[-_.]?(\d{4}|\d{6}|\d{8})$", "", name)
+            stamp = re.search(r"[-_.]?(\d{4}|\d{6}|\d{8})$", name)
+            name = name[:stamp.start()] if stamp else name
             name = re.sub(r"[-_](it|instruct|chat|preview|latest|exp)$", "", name)
-            return re.sub(r"[^a-z0-9]", "", name)
+            return re.sub(r"[^a-z0-9]", "", name), stamp.group(1) if stamp else ""
         by_key = {}
         # An alias added since the file was generated already merges its names: the next sync writes them as one.
         aliases = {k: v for k, v in (REAL.get("free_aliases") or {}).items() if not k.startswith("_")}
         for name in {aliases.get(n, n) for n in (e["model_name"][len("free/"):] for e in self.free_entries())}:
-            by_key.setdefault(loose(name), set()).add(name)
+            by_key.setdefault(key(name), set()).add(name)
         clashes = [frozenset(names) for names in by_key.values() if len(names) > 1]
         self.assertEqual([c for c in clashes if c not in self.KEPT_APART], [])
+
+    def test_the_near_miss_rule_still_catches_one_model_spelled_two_ways(self):
+        """The rule itself, on synthetic names: a bare alias and a dated release pass, a stamp or variant spelled two ways does not."""
+        import re
+        def key(name):
+            stamp = re.search(r"[-_.]?(\d{4}|\d{6}|\d{8})$", name)
+            name = name[:stamp.start()] if stamp else name
+            name = re.sub(r"[-_](it|instruct|chat|preview|latest|exp)$", "", name)
+            return re.sub(r"[^a-z0-9]", "", name), stamp.group(1) if stamp else ""
+        self.assertNotEqual(key("alpha-large"), key("alpha-large-2512"))
+        self.assertNotEqual(key("alpha-large-2512"), key("alpha-large-2601"))
+        self.assertEqual(key("alpha-mini4"), key("alpha-mini-4"))
+        self.assertEqual(key("alpha-7b"), key("alpha-7b-instruct"))
+        self.assertEqual(key("alpha-large-2512"), key("alpha-large.2512"))
 
     def test_each_free_deployment_carries_its_routes_limits(self):
         for entry in self.free_entries():
             want = sync.free_limit_params(entry["model_info"]["route"], REAL)
             got = {k: v for k, v in entry["litellm_params"].items() if k in sync.DEPLOYMENT_LIMITS + ("daily_reset_time",)}
             self.assertEqual(got, want, entry["model_info"]["id"])
-        groq = next(e for e in GENERATED if e["model_name"] == "free/gpt-oss-120b" and e["model_info"]["route"] == "groq")
-        self.assertEqual({k: groq["litellm_params"][k] for k in ("rpm", "rpd", "tpm", "tpd", "daily_reset_time")},
+        self.assertEqual(sync.free_limit_params("groq", REAL),
                          {"rpm": 30, "rpd": 1000, "tpm": 8000, "tpd": 200000, "daily_reset_time": "00:00"})
 
     def test_the_input_cap_reaches_the_inferbase_deployment_as_model_info(self):
