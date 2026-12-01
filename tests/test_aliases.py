@@ -102,7 +102,8 @@ class Rendering(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "config.yaml"
-            path.write_text(CONFIG.replace('"free/glm": "free/glm-5.3"', '"free/glm": "stale"'))
+            alias, target = re.search(r'^\s+("free/[^"]+"): ("free/[^"]+")$', CONFIG, re.M).groups()  # whichever family alias the catalogue has
+            path.write_text(CONFIG.replace(f"{alias}: {target}", f'{alias}: "stale"'))
             (Path(tmp) / "models.generated.yaml").write_text(GENERATED)
             with mock.patch.object(sync, "CONFIG_PATH", str(path)):
                 self.assertEqual(sync.main(["--render-aliases"]), 0)
