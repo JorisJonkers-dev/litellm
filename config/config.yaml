@@ -261,7 +261,6 @@ router_settings:
     "free/deepseek-pro": "free/deepseek-v4-pro"
     "free/glm": "free/glm-5.3"
     "free/glm-flash": "free/glm-5.3-flash"
-    "free/mistral-large": "free/mistral-large-4"
     "free/gemini-flash": "free/gemini-3.8-flash"
     "free/gemini-pro": "free/gemini-3.1-pro"
     "paid/deepseek-flash": "paid/deepseek-v4.1-flash"
@@ -285,7 +284,6 @@ router_settings:
     # DEPRECATED, delete this block one release after the release that introduced it (the route cutover, `feat!:` in
     # CHANGELOG.md): the bare canonical names are no longer deployed (they let any `canonical` key reach a plan account
     # under a neutral name), so each answers as paid/<model> meanwhile. Claude stays bare behind `anthropic`, local is unchanged.
-    "codestral": "paid/codestral"
     "deepseek-v4.1-flash": "paid/deepseek-v4.1-flash"
     "gemini-decision-1": "paid/gemini-decision-1"
     "glm-5": "paid/glm-5"
@@ -293,14 +291,12 @@ router_settings:
     "glm-5.3-flash": "paid/glm-5.3-flash"
     "gpt-6-luna": "paid/gpt-6-luna"
     "hy3": "paid/hy3"
+    "hy4-flash": "paid/hy4-flash"
     "hy4-preview": "paid/hy4-preview"
     "jev-1.14.0": "paid/jev-1.14.0"
-    "kimi-k2.7-code": "paid/kimi-k2.7-code"
     "longcat-2.5": "paid/longcat-2.5"
     "magistral-medium": "paid/magistral-medium"
     "magistral-small": "paid/magistral-small"
-    "mimo-v2.6-flash": "paid/mimo-v2.6-flash"
-    "mimo-v2.6-pro": "paid/mimo-v2.6-pro"
     "minimax-m3.1-flash": "paid/minimax-m3.1-flash"
     "ministral-14b": "paid/ministral-14b"
     "ministral-3b": "paid/ministral-3b"
@@ -318,11 +314,10 @@ router_settings:
     "muse-spark-1.2": "paid/muse-spark-1.2"
     "muse-spark-1.3": "paid/muse-spark-1.3"
     "qwen3.8-flash": "paid/qwen3.8-flash"
-    "step-5-preview": "paid/step-5-preview"
+    "step-5": "paid/step-5"
     "voxtral-small": "paid/voxtral-small"
     "zai-glm": "paid/zai-glm"
   fallbacks:
-    - {"auto/codestral": ["paid/codestral"]}
     - {"auto/deepseek-v4.1-flash": ["paid/deepseek-v4.1-flash"]}
     - {"auto/gemini-decision-1": ["paid/gemini-decision-1"]}
     - {"auto/glm-5": ["paid/glm-5"]}
@@ -330,16 +325,13 @@ router_settings:
     - {"auto/glm-5.3-flash": ["paid/glm-5.3-flash"]}
     - {"auto/gpt-6-luna": ["paid/gpt-6-luna"]}
     - {"auto/hy3": ["paid/hy3"]}
-    - {"auto/kimi-k2.7-code": ["paid/kimi-k2.7-code"]}
-    - {"auto/mimo-v2.6-flash": ["paid/mimo-v2.6-flash"]}
-    - {"auto/mimo-v2.6-pro": ["paid/mimo-v2.6-pro"]}
+    - {"auto/hy4-flash": ["paid/hy4-flash"]}
     - {"auto/minimax-m3.1-flash": ["paid/minimax-m3.1-flash"]}
     - {"auto/mistral-code": ["paid/mistral-code"]}
     - {"auto/mistral-code-fim": ["paid/mistral-code-fim"]}
     - {"auto/mistral-large-4": ["paid/mistral-large-4"]}
     - {"auto/mistral-small": ["paid/mistral-small"]}
     - {"auto/qwen3.8-flash": ["paid/qwen3.8-flash"]}
-    - {"auto/step-5-preview": ["paid/step-5-preview"]}
     - {"auto/deepseek-flash": ["paid/deepseek-v4.1-flash"]}
     - {"auto/glm": ["paid/glm-5.3"]}
     - {"auto/glm-flash": ["paid/glm-5.3-flash"]}
