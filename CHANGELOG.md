@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/JorisJonkers-dev/litellm/compare/v2.0.0...v2.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **models:** refresh the generated model deployments ([#298](https://github.com/JorisJonkers-dev/litellm/issues/298)) ([d2b28f2](https://github.com/JorisJonkers-dev/litellm/commit/d2b28f24be48131abf0e45321486060fd32b0033))
+* **tests:** derive catalogue-dependent expectations from the generated files ([#297](https://github.com/JorisJonkers-dev/litellm/issues/297)) ([9489142](https://github.com/JorisJonkers-dev/litellm/commit/9489142e3eff917e163e001747e9c2c4b8dabdec))
+
 ## [2.0.0](https://github.com/JorisJonkers-dev/litellm/compare/v1.20.0...v2.0.0) (2026-11-30)
 
 
