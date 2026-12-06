@@ -80,10 +80,12 @@ class Rendering(unittest.TestCase):
         _, fallbacks = configured()
         keyed = {key for entry in fallbacks for key in entry}
         self.assertTrue(keyed)
-        self.assertTrue(all(key.startswith("auto/") for key in keyed), keyed)
+        # auto/<model> falls to paid/<model>; a Vibe plan group to the general API group of the same model.
+        self.assertTrue(all(key.startswith(("auto/", "vibe/")) for key in keyed), keyed)
         for entry in fallbacks:
             for key, steps in entry.items():
-                self.assertTrue(all(step.startswith("paid/") for step in steps), (key, steps))
+                want = "paid/" if key.startswith("auto/") else "vibe-api/"
+                self.assertTrue(all(step.startswith(want) for step in steps), (key, steps))
 
     def test_the_block_is_spliced_and_a_missing_marker_is_an_error(self):
         start, end = CONFIG.index(sync.ROUTER_BEGIN), CONFIG.index(sync.ROUTER_END) + len(sync.ROUTER_END)

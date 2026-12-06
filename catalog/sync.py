@@ -1925,6 +1925,27 @@ def auto_fallbacks(names, aliases):
     return [{key: [step]} for key, step in out]
 
 
+def vibe_api_fallbacks(names, aliases):
+    """The router fallbacks of the Vibe plan groups: vibe/<model> (and the family alias of it) -> vibe-api/<model>.
+
+    The plan accounts come first; when both are spent or limited, the two general Mistral API keys serve the same
+    model, last in the line (owner, 2026-12-06). Only a key that also holds the access group vibe-api reaches the
+    step (enforce_fallback_model_access). A model the API groups do not serve has no step.
+    """
+    present = set(names)
+    out = []
+    for name in sorted(present):
+        prefix, _, model = name.partition("/")
+        if prefix == "vibe" and f"vibe-api/{model}" in present:
+            out.append((name, f"vibe-api/{model}"))
+    for alias, target in sorted(aliases.items()):
+        if alias.startswith("vibe/"):
+            model = target.partition("/")[2]
+            if f"vibe/{model}" in present and f"vibe-api/{model}" in present:
+                out.append((alias, f"vibe-api/{model}"))
+    return [{key: [step]} for key, step in out]
+
+
 def free_group(name, members, by_route, rules):
     """The shared "free/<model>" group: every zero-cost copy of one model, on every free route.
 
@@ -2034,11 +2055,13 @@ def router_settings(rules, names=()):
     """The router settings rendered into config.yaml: {"model_group_alias", "bare_aliases", "fallbacks"}.
 
     The family aliases (`<prefix>/<family>` -> the newest model of the family), the deprecated bare-name aliases and
-    the auto fallbacks (auto/<model> -> paid/<model>). No default_fallbacks, ever: one stray entry would send every
+    the auto fallbacks (auto/<model> -> paid/<model>) and the Vibe plans' last step (vibe/<model> ->
+    vibe-api/<model>). No default_fallbacks, ever: one stray entry would send every
     free group to a paid group.
     """
     aliases = family_aliases(names, rules)
-    return {"model_group_alias": aliases, "bare_aliases": bare_aliases(names), "fallbacks": auto_fallbacks(names, aliases)}
+    fallbacks = auto_fallbacks(names, aliases) + vibe_api_fallbacks(names, aliases)
+    return {"model_group_alias": aliases, "bare_aliases": bare_aliases(names), "fallbacks": fallbacks}
 
 
 def render_router_block(rules, names=None):
