@@ -252,7 +252,8 @@ router_settings:
     InternalServerErrorRetries: 2
   # Aliases and fallbacks, rendered from catalog/routing.json below. The family aliases (free|paid|auto|vibe|vibe-api|
   # opencode-go/<family>) point at the newest model of a family; the deprecated bare-name aliases answer a retired bare
-  # canonical name as paid/<model>; an auto/<model> group falls back to paid/<model>. There is no default_fallbacks, and
+  # canonical name as paid/<model>; an auto/<model> group falls back to paid/<model>, and a Vibe plan group vibe/<model>
+  # to the general Mistral API group vibe-api/<model>, last. There is no default_fallbacks, and
   # no fallbacks entry for a free/* group: nothing reachable from a free group ends at a paid deployment.
   # enforce_fallback_model_access (on by default) skips a step the calling key does not hold.
   # BEGIN aliases (rendered from catalog/routing.json by `python3 catalog/sync.py --render-aliases`; do not edit by hand)
@@ -336,6 +337,31 @@ router_settings:
     - {"auto/glm": ["paid/glm-5.3"]}
     - {"auto/glm-flash": ["paid/glm-5.3-flash"]}
     - {"auto/mistral-large": ["paid/mistral-large-4"]}
+    - {"vibe/deepseek-v4.1-flash": ["vibe-api/deepseek-v4.1-flash"]}
+    - {"vibe/glm-5": ["vibe-api/glm-5"]}
+    - {"vibe/glm-5.3": ["vibe-api/glm-5.3"]}
+    - {"vibe/glm-5.3-flash": ["vibe-api/glm-5.3-flash"]}
+    - {"vibe/magistral-medium": ["vibe-api/magistral-medium"]}
+    - {"vibe/magistral-small": ["vibe-api/magistral-small"]}
+    - {"vibe/ministral-14b": ["vibe-api/ministral-14b"]}
+    - {"vibe/ministral-3b": ["vibe-api/ministral-3b"]}
+    - {"vibe/ministral-8b": ["vibe-api/ministral-8b"]}
+    - {"vibe/mistral-code": ["vibe-api/mistral-code"]}
+    - {"vibe/mistral-code-fim": ["vibe-api/mistral-code-fim"]}
+    - {"vibe/mistral-large-4": ["vibe-api/mistral-large-4"]}
+    - {"vibe/mistral-large-4-0": ["vibe-api/mistral-large-4-0"]}
+    - {"vibe/mistral-medium": ["vibe-api/mistral-medium"]}
+    - {"vibe/mistral-medium-3": ["vibe-api/mistral-medium-3"]}
+    - {"vibe/mistral-medium-3.5": ["vibe-api/mistral-medium-3.5"]}
+    - {"vibe/mistral-small": ["vibe-api/mistral-small"]}
+    - {"vibe/mistral-vibe-cli-fast": ["vibe-api/mistral-vibe-cli-fast"]}
+    - {"vibe/mistral-vibe-cli-with-tools": ["vibe-api/mistral-vibe-cli-with-tools"]}
+    - {"vibe/voxtral-small": ["vibe-api/voxtral-small"]}
+    - {"vibe/zai-glm": ["vibe-api/zai-glm"]}
+    - {"vibe/deepseek-flash": ["vibe-api/deepseek-v4.1-flash"]}
+    - {"vibe/glm": ["vibe-api/glm-5.3"]}
+    - {"vibe/glm-flash": ["vibe-api/glm-5.3-flash"]}
+    - {"vibe/mistral-large": ["vibe-api/mistral-large-4"]}
   # END aliases
 
 general_settings:
