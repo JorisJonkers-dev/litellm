@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/JorisJonkers-dev/litellm/compare/v2.1.0...v2.1.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **free-limits:** count tool definitions toward a copy's input cap ([#429](https://github.com/JorisJonkers-dev/litellm/issues/429)) ([9fa8203](https://github.com/JorisJonkers-dev/litellm/commit/9fa8203c79e08f5d7c0e2c723600c273a737337f))
+
 ## [2.1.0](https://github.com/JorisJonkers-dev/litellm/compare/v2.0.1...v2.1.0) (2026-12-06)
 
 
