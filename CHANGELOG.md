@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/JorisJonkers-dev/litellm/compare/v2.0.1...v2.1.0) (2026-12-06)
+
+
+### Features
+
+* **routing:** fall back from the Vibe plans to the Mistral API keys, last ([#425](https://github.com/JorisJonkers-dev/litellm/issues/425)) ([6c2f621](https://github.com/JorisJonkers-dev/litellm/commit/6c2f6213ca5a9dc592e588eab4019b5d4d85b500))
+
 ## [2.0.1](https://github.com/JorisJonkers-dev/litellm/compare/v2.0.0...v2.0.1) (2026-12-01)
 
 
