@@ -257,14 +257,14 @@ router_settings:
   # enforce_fallback_model_access (on by default) skips a step the calling key does not hold.
   # BEGIN aliases (rendered from catalog/routing.json by `python3 catalog/sync.py --render-aliases`; do not edit by hand)
   model_group_alias:
-    "free/deepseek-flash": "free/deepseek-v4.1-flash"
     "free/deepseek-pro": "free/deepseek-v4-pro"
     "free/glm": "free/glm-5.3"
     "free/glm-flash": "free/glm-5.3-flash"
+    "free/mistral-large": "free/mistral-large-4"
     "free/gemini-flash": "free/gemini-3.8-flash"
     "free/gemini-pro": "free/gemini-3.1-pro"
     "paid/deepseek-flash": "paid/deepseek-v4.1-flash"
-    "paid/glm": "paid/glm-5.3"
+    "paid/glm": "paid/glm-5.4"
     "paid/glm-flash": "paid/glm-5.3-flash"
     "paid/mistral-large": "paid/mistral-large-4"
     "auto/deepseek-flash": "auto/deepseek-v4.1-flash"
@@ -280,6 +280,7 @@ router_settings:
     "vibe-api/glm-flash": "vibe-api/glm-5.3-flash"
     "vibe-api/mistral-large": "vibe-api/mistral-large-4"
     "opencode-go/deepseek-flash": "opencode-go/deepseek-v4.1-flash"
+    "opencode-go/glm": "opencode-go/glm-5.4"
     "opencode-go/glm-flash": "opencode-go/glm-5.3-flash"
     # DEPRECATED, delete this block one release after the release that introduced it (the route cutover, `feat!:` in
     # CHANGELOG.md): the bare canonical names are no longer deployed (they let any `canonical` key reach a plan account
@@ -287,8 +288,10 @@ router_settings:
     "deepseek-v4.1-flash": "paid/deepseek-v4.1-flash"
     "gemini-decision-1": "paid/gemini-decision-1"
     "glm-5": "paid/glm-5"
+    "glm-5-latest-short": "paid/glm-5-latest-short"
     "glm-5.3": "paid/glm-5.3"
     "glm-5.3-flash": "paid/glm-5.3-flash"
+    "glm-5.4": "paid/glm-5.4"
     "gpt-6-luna": "paid/gpt-6-luna"
     "hy3": "paid/hy3"
     "hy4-flash": "paid/hy4-flash"
@@ -298,6 +301,7 @@ router_settings:
     "magistral-medium": "paid/magistral-medium"
     "magistral-small": "paid/magistral-small"
     "minimax-m3.1-flash": "paid/minimax-m3.1-flash"
+    "minimax-m4": "paid/minimax-m4"
     "ministral-14b": "paid/ministral-14b"
     "ministral-3b": "paid/ministral-3b"
     "ministral-8b": "paid/ministral-8b"
@@ -316,7 +320,7 @@ router_settings:
     "qwen3.8-flash": "paid/qwen3.8-flash"
     "step-5": "paid/step-5"
     "voxtral-small": "paid/voxtral-small"
-    "zai-glm": "paid/zai-glm"
+    "zai-glm-5-4": "paid/zai-glm-5-4"
   fallbacks:
     - {"auto/deepseek-v4.1-flash": ["paid/deepseek-v4.1-flash"]}
     - {"auto/gemini-decision-1": ["paid/gemini-decision-1"]}
