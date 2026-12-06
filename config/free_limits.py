@@ -156,13 +156,20 @@ def parse_reset(value: Any, now: float) -> float | None:
     return None
 
 
-def input_tokens(model: str, messages: Any) -> int:
-    """The input size of a request: litellm.token_counter, else a conservative len(json)/3 when that fails."""
+def input_tokens(model: str, messages: Any, tools: Any = None) -> int:
+    """The input size of a request, its tool definitions included: litellm.token_counter, else a conservative
+    len(json)/3 when that fails.
+
+    A coding agent's tool definitions are most of its first request (OpenCode's run to some 20,000 tokens with a
+    one-line prompt), and a provider's per-request cap counts them, so a size that leaves them out lets a copy
+    through that then refuses the request."""
     try:
         import litellm
+        if tools:
+            return int(litellm.token_counter(model=model, messages=messages, tools=tools))
         return int(litellm.token_counter(model=model, messages=messages))
     except Exception:  # noqa: BLE001  # no tokenizer offline, or an unknown message shape: estimate instead
-        return len(json.dumps(messages, default=str)) // 3
+        return len(json.dumps([messages, tools] if tools else messages, default=str)) // 3
 
 
 def header(headers: dict, name: str) -> Any:
@@ -421,7 +428,8 @@ class FreeLimits(CustomLogger):
         if any(self.route_of(deployment) for deployment in healthy_deployments):
             await self._seed()
         if messages is not None:
-            healthy_deployments = self._fitting(model, healthy_deployments, messages)
+            tools = (request_kwargs or {}).get("tools") if isinstance(request_kwargs, dict) else None
+            healthy_deployments = self._fitting(model, healthy_deployments, messages, tools)
             if not healthy_deployments:
                 return healthy_deployments
         kept, out = [], []
@@ -434,13 +442,13 @@ class FreeLimits(CustomLogger):
                              f"{max(0, int(soonest - self.clock()))}s")
         return [deployment for deployment, _ in kept]
 
-    def _fitting(self, model: str, deployments: list, messages: Any) -> list:
+    def _fitting(self, model: str, deployments: list, messages: Any, tools: Any = None) -> list:
         """Drop the copies whose max_input_tokens the request's input is over; the rest keep their order.
 
         When every copy is dropped for size, the call fails at once (as when every copy is limited): no copy
         would take this request, so no retry could.
         """
-        size = input_tokens(model, messages)
+        size = input_tokens(model, messages, tools)
         caps = [self._parts(d)[1].get("max_input_tokens") for d in deployments]
         fit = [d for d, cap in zip(deployments, caps) if not isinstance(cap, int) or size <= cap]
         if deployments and not fit:

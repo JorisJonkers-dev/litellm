@@ -618,6 +618,27 @@ class Hook(unittest.TestCase):
         big, plain = self.capped(), dep("electronhub", "b")
         self.assertEqual(self.pick_for(hook, [big, plain], self.messages(20000)), ["free/electronhub/b"])
 
+    def test_tool_definitions_count_toward_a_copys_input_cap(self):
+        # A one-line prompt with a coding agent's tool definitions: the definitions alone are over the cap.
+        hook = self.hook_with_caps()
+        big, plain = self.capped(), dep("electronhub", "b")
+        tools = [{"type": "function", "function": {"name": f"tool{i}", "description": " ".join(f"word{j}" for j in range(400)),
+                                                   "parameters": {"type": "object", "properties": {}}}} for i in range(50)]
+        kept = asyncio.run(hook.async_filter_deployments("free/m", [big, plain], self.messages(10), {"tools": tools}))
+        self.assertEqual([d["model_info"]["id"] for d in kept], ["free/electronhub/b"])
+        # Without tools the same small request keeps both.
+        kept = asyncio.run(hook.async_filter_deployments("free/m", [big, plain], self.messages(10), {"tools": []}))
+        self.assertEqual([d["model_info"]["id"] for d in kept], ["free/inferbase/a", "free/electronhub/b"])
+
+    def test_the_fallback_size_counts_the_tools_too(self):
+        tools = [{"type": "function", "function": {"name": "t"}}]
+        expected = len(json.dumps([self.messages(3), tools])) // 3
+        if litellm is not None:
+            with mock.patch.object(litellm, "token_counter", side_effect=RuntimeError("no tokenizer")):
+                self.assertEqual(free_limits.input_tokens("free/m", self.messages(3), tools), expected)
+            return
+        self.assertEqual(free_limits.input_tokens("free/m", self.messages(3), tools), expected)
+
     def test_a_small_request_keeps_both_copies_in_order(self):
         hook = self.hook_with_caps()
         big, plain = self.capped(), dep("electronhub", "b")
