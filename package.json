@@ -9,6 +9,6 @@
     "test:router": "docker run --rm -e REQUIRE_LITELLM=1 --entrypoint python3 -v \"$PWD:/repo:ro\" -w /repo ${IMAGE:-litellm-image-test:local} -I -m unittest discover -s tests -p 'test_*.py'"
   },
   "engines": {
-    "node": "v26.13.1"
+    "node": "26.14.0"
   }
 }
