@@ -730,6 +730,7 @@ class Gh(Http):
         self.refs = {"main": "sha-main"}
         self.pulls = list(pulls or [])
         self.labels = []
+        self.auto_merged = []
         self.requests = []
         self.fail = dict(fail or {})
 
@@ -749,7 +750,10 @@ class Gh(Http):
                     return 404, ""
                 return 200, {"content": base64.b64encode(self.files[path].encode()).decode(), "sha": "sha-" + path}
             self.puts.append((path, body))
-            self.files[path] = base64.b64decode(body["content"]).decode()
+            if body.get("branch"):
+                self.refs[body["branch"]] = f"sha-{len(self.puts)}"
+            else:
+                self.files[path] = base64.b64decode(body["content"]).decode()
             return 201, {}
         if url == base + "/git/ref/heads/main":
             if "main" not in self.refs:
@@ -761,9 +765,20 @@ class Gh(Http):
                 return 422, {"message": "Reference already exists"}
             self.refs[branch] = body["sha"]
             return 201, {}
+        if url.startswith(base + "/git/ref/heads/") and method == "GET":
+            branch = url[len(base + "/git/ref/heads/"):]
+            return (200, {"object": {"sha": self.refs[branch]}}) if branch in self.refs else (404, "")
         if url.startswith(base + "/git/refs/heads/") and method == "PATCH":
-            self.refs[url.rsplit("/", 1)[1]] = body["sha"]
+            self.refs[url[len(base + "/git/refs/heads/"):]] = body["sha"]
             return 200, {}
+        if url.startswith(base + "/git/refs/heads/") and method == "DELETE":
+            self.refs.pop(url[len(base + "/git/refs/heads/"):], None)
+            return 204, ""
+        if url == "https://api.github.com/graphql":
+            self.auto_merged.append(body["variables"]["id"])
+            return 200, {"data": {}}
+        if url.startswith(base + "/pulls/") and method == "GET":
+            return 200, {"node_id": "node-" + url.rsplit("/", 1)[1]}
         if url.startswith(base + "/pulls/") and method == "PATCH" and "body" in body:
             return 200, {}
         if url.startswith(base + "/pulls/") and method == "PATCH":
@@ -907,9 +922,11 @@ class Models(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             gh = Gh()
             self.assertEqual(sync.main(["--output", os.path.join(tmp, "c.json")], self.env(), gh, NOW), 0)
-            self.assertEqual(gh.refs[sync.MODELS_BRANCH], "sha-main")
             put = next(b for p, b in gh.puts if p == sync.MODELS_PATH)
-            self.assertEqual(put["branch"], sync.MODELS_BRANCH)
+            # Built on the staging branch, then the bot branch moves to that commit and the staging branch goes.
+            self.assertEqual(put["branch"], sync.MODELS_BRANCH + sync.STAGING_SUFFIX)
+            self.assertNotEqual(gh.refs[sync.MODELS_BRANCH], "sha-main")
+            self.assertNotIn(sync.MODELS_BRANCH + sync.STAGING_SUFFIX, gh.refs)
             self.assertNotIn("sha", put)  # the file is new on main
             text = base64.b64decode(put["content"]).decode()
             self.assertTrue(text.startswith(sync.MODELS_HEADER))
@@ -919,6 +936,25 @@ class Models(unittest.TestCase):
             self.assertIn("deployments added:", gh.pulls[0]["body"])
             self.assertIn("deployments removed:", gh.pulls[0]["body"])
             self.assertEqual(gh.labels, [("https://api.github.com/repos/o/r/issues/1/labels", ["type: chore", "area: platform"])])
+            self.assertEqual(gh.auto_merged, ["node-1"])  # it merges itself once the required checks pass
+
+    def test_the_bot_branch_never_points_at_main_so_its_open_pull_request_stays_open(self):
+        # GitHub closes a pull request whose branch is moved to its base: the bot branch moves only to the new commit.
+        with tempfile.TemporaryDirectory() as tmp:
+            gh = Gh(pulls=[{"number": 7}])
+            self.assertEqual(sync.main(["--output", os.path.join(tmp, "c.json")], self.env(), gh, NOW), 0)
+            moves = [b["sha"] for m, u, b in gh.requests
+                     if m in ("PATCH", "POST") and isinstance(b, dict) and b.get("ref", u).endswith("heads/" + sync.MODELS_BRANCH)]
+            self.assertTrue(moves)
+            self.assertNotIn("sha-main", moves)
+            self.assertEqual([p["number"] for p in gh.pulls], [7])
+            self.assertEqual(gh.auto_merged, ["node-7"])
+
+    def test_a_failed_auto_merge_request_does_not_fail_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gh = Gh(fail={("POST", "/graphql"): 422, ("GET", "/pulls/1"): 500})
+            self.assertEqual(sync.main(["--output", os.path.join(tmp, "c.json")], self.env(), gh, NOW), 0)
+            self.assertEqual(len(gh.pulls), 1)
 
     def test_the_config_follows_the_generated_file_on_the_same_branch(self):
         # litellm#941: the family aliases and auto fallbacks of config.yaml are rendered from the group names of the file.

@@ -167,10 +167,14 @@ class GeneratedFile(unittest.TestCase):
         self.assertFalse([e for e in GENERATED if e["model_name"].startswith("free/") and e["model_info"]["route"] in API_ACCOUNTS])
         self.assertFalse([e for e in GENERATED if e["model_info"]["id"].startswith("free/opencode-go/")])
 
-    def test_the_free_groups_that_the_go_ids_were_in_keep_their_other_providers(self):
-        for name in ("free/hy4-flash", "free/beam-1.0-501b-a23b"):
-            routes = {e["model_info"]["route"] for e in GENERATED if e["model_name"] == name}
-            self.assertTrue(routes, name)
+    def test_the_free_groups_keep_their_other_providers_and_never_a_go_copy(self):
+        # Which models are free changes with the catalogue, so the rule is checked on every free group.
+        groups = {}
+        for e in GENERATED:
+            if e["model_name"].startswith("free/"):
+                groups.setdefault(e["model_name"], set()).add(e["model_info"]["route"])
+        self.assertTrue(groups)
+        for name, routes in groups.items():
             self.assertNotIn("opencode-go", routes, name)
 
     # Where a plan, Go or API-key deployment may sit (the standing structural rule of the cutover): a plan account only
