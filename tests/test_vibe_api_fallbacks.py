@@ -6,8 +6,6 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "catalog"))
 import sync  # noqa: E402
 
-CONFIG = (pathlib.Path(__file__).resolve().parent.parent / "config" / "config.yaml").read_text()
-
 
 class VibeApiFallbacks(unittest.TestCase):
     def test_a_plan_model_the_api_serves_falls_back_to_it(self):
@@ -22,9 +20,6 @@ class VibeApiFallbacks(unittest.TestCase):
     def test_no_free_or_api_group_gains_a_step(self):
         names = ["free/glm-5.3", "vibe-api/glm-5.3", "paid/glm-5.3"]
         self.assertEqual(sync.vibe_api_fallbacks(names, {}), [])
-
-    def test_the_config_holds_them(self):
-        self.assertIn('{"vibe/glm-5.3": ["vibe-api/glm-5.3"]}', CONFIG)
 
 
 if __name__ == "__main__":

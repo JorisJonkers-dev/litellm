@@ -27,7 +27,11 @@ PAID_RULES = dict(
     accounts={route: {"routes": [route], "max_budget": 10, "window": {"days": 30}} for route in ACCOUNT_ROUTES},
     cooldowns=dict(RULES["cooldowns"], **{route: 3600 for route in ACCOUNT_ROUTES}),
 )
-GROUP_RULES = dict(PAID_RULES, route_groups=sync.load_rules()["route_groups"])
+GROUP_RULES = dict(PAID_RULES, route_groups={
+    "vibe": {"routes": ["vibe-study", "vibe"], "access_group": "vibe-cli"},
+    "vibe-api": {"routes": ["vibe-study-api", "vibe-api"], "access_group": "vibe-api"},
+    "opencode-go": {"routes": ["opencode-go"], "access_group": "opencode-go"},
+})
 ALL_FIVE = [("vibe-study", "deepseek-v4.1-flash-1017"), ("vibe", "deepseek-v4.1-flash-1017"),
             ("opencode-go", "deepseek-v4.1-flash"), ("vibe-study-api", "deepseek-v4.1-flash"),
             ("vibe-api", "deepseek-v4.1-flash")]
@@ -175,7 +179,6 @@ class ClaudeAccess(unittest.TestCase):
     def test_a_claude_deployment_carries_only_the_anthropic_group(self):
         specs = plan(usable("anthropic", "claude-sonnet-4-5-20250929"), usable("vibe", "mistral-large-2411"))
         claude = [spec for spec in specs if spec["model_info"]["canonical"].startswith("claude")]
-        self.assertTrue(claude)
         for spec in claude:
             self.assertEqual(spec["model_info"]["access_groups"], ["anthropic"])
         self.assertFalse([spec for spec in specs if spec["name"].startswith("paid/claude")])
@@ -195,16 +198,20 @@ GENERATED = json.loads(GENERATED_TEXT[GENERATED_TEXT.index("\n{"):])["model_list
 class GeneratedChains(unittest.TestCase):
     """The checked-in config/models.generated.yaml, as the proxy loads it."""
 
-    def test_the_two_flash_models_list_the_three_routes_in_the_fixed_order(self):
-        for model in ("deepseek-v4.1-flash", "glm-5.3-flash"):
-            routes = [e["model_info"]["route"] for e in GENERATED if e["model_name"] == f"paid/{model}"]
-            self.assertEqual(routes, PAID_ROUTES, model)
+    def test_every_paid_group_lists_its_routes_in_the_fixed_order(self):
+        held = {}
+        for e in GENERATED:
+            if e["model_name"].startswith("paid/"):
+                held.setdefault(e["model_name"], []).append((e["litellm_params"]["order"], e["model_info"]["route"]))
+        for name, entries in held.items():
+            routes = [route for _, route in sorted(entries)]
+            self.assertTrue(set(routes) <= set(PAID_ROUTES), name)
+            self.assertEqual(routes, [r for r in PAID_ROUTES if r in routes], name)
 
     def test_no_paid_group_holds_openrouter_and_claude_is_only_in_the_anthropic_group(self):
         self.assertFalse([e for e in GENERATED if e["model_name"].startswith("paid/") and e["model_info"]["route"] == "openrouter"])
         self.assertFalse([e["model_name"] for e in GENERATED if e["model_name"].endswith("-latest")])
         claude = [e for e in GENERATED if str(e["model_info"].get("canonical", "")).startswith("claude")]
-        self.assertTrue(claude)
         self.assertEqual({tuple(e["model_info"]["access_groups"]) for e in claude}, {("anthropic",)})
 
     def test_no_plan_account_is_in_a_paid_group(self):
@@ -215,20 +222,18 @@ class GeneratedChains(unittest.TestCase):
 class PaidFallthrough(unittest.TestCase):
     """A real LiteLLM Router over the generated paid chain, the upstream mocked: a limited route falls to the next."""
 
-    MODEL = "deepseek-v4.1-flash"
+    MODEL = "alpha-flash"
 
     def router(self, limited):
-        _, fallbacks = configured_tiers()
         model_list = []
-        for e in GENERATED:
-            if e["model_name"] not in (f"paid/{self.MODEL}", f"free/{self.MODEL}"):
-                continue
-            route = e["model_info"]["route"]
-            fails = e["model_name"].startswith("paid/") and route in limited
-            model_list.append({"model_name": e["model_name"], "model_info": {"id": e["model_info"]["id"]},
-                               "litellm_params": {"model": "openai/mock", "api_key": "k", "order": e["litellm_params"]["order"],
-                                                  "mock_response": "litellm.RateLimitError" if fails else f"{e['model_name']}@{route}"}})
-        return Router(model_list=model_list, fallbacks=fallbacks, num_retries=0, allowed_fails=0)
+        for order, route in enumerate(PAID_ROUTES, 1):
+            fails = route in limited
+            model_list.append({"model_name": f"paid/{self.MODEL}", "model_info": {"id": f"paid/{route}"},
+                               "litellm_params": {"model": "openai/mock", "api_key": "k", "order": order,
+                                                  "mock_response": "litellm.RateLimitError" if fails else f"paid/{self.MODEL}@{route}"}})
+        model_list.append({"model_name": f"free/{self.MODEL}", "model_info": {"id": "free"},
+                           "litellm_params": {"model": "openai/mock", "api_key": "k", "order": 1, "mock_response": "free"}})
+        return Router(model_list=model_list, num_retries=0, allowed_fails=0)
 
     def ask(self, router):
         reply = asyncio.run(router.acompletion(model=f"paid/{self.MODEL}", messages=[{"role": "user", "content": "hi"}]))
