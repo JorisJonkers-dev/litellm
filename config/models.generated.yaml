@@ -125,33 +125,6 @@
       }
     },
     {
-      "model_name": "auto/gemini-decision-1",
-      "litellm_params": {
-        "model": "gemini/gemini-decision-1",
-        "litellm_credential_name": "google",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/google/gemini-decision-1",
-        "route": "google",
-        "canonical": "gemini-decision-1",
-        "access_groups": [
-          "public-repo"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "auto/glm-5",
       "litellm_params": {
         "model": "openai/glm-5:free",
@@ -417,34 +390,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "auto/gpt-6-luna",
-      "litellm_params": {
-        "model": "openai/gpt-6-luna:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gpt-6-luna:free",
-        "route": "unorouter",
-        "canonical": "gpt-6-luna",
-        "access_groups": [
-          "public-repo"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
       }
     },
     {
@@ -11142,34 +11087,6 @@
       }
     },
     {
-      "model_name": "opencode-go/gemini-decision-1",
-      "litellm_params": {
-        "model": "opencode_go/gemini-decision-1",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:gemini-decision-1",
-        "route": "opencode-go",
-        "canonical": "gemini-decision-1",
-        "access_groups": [
-          "opencode-go"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "opencode-go/glm-5.3",
       "litellm_params": {
         "model": "opencode_go/glm-5.3",
@@ -11254,34 +11171,6 @@
       }
     },
     {
-      "model_name": "opencode-go/gpt-6-luna",
-      "litellm_params": {
-        "model": "opencode_go/gpt-6-luna",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:gpt-6-luna",
-        "route": "opencode-go",
-        "canonical": "gpt-6-luna",
-        "access_groups": [
-          "opencode-go"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "opencode-go/hy4-flash",
       "litellm_params": {
         "model": "opencode_go/hy4-flash",
@@ -11300,34 +11189,6 @@
         "id": "opencode-go:hy4-flash",
         "route": "opencode-go",
         "canonical": "hy4-flash",
-        "access_groups": [
-          "opencode-go"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "opencode-go/jev-1.14.0",
-      "litellm_params": {
-        "model": "opencode_go/jev-1.14",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:jev-1.14",
-        "route": "opencode-go",
-        "canonical": "jev-1.14.0",
         "access_groups": [
           "opencode-go"
         ],
@@ -11422,34 +11283,6 @@
       }
     },
     {
-      "model_name": "opencode-go/muse-spark-1.2",
-      "litellm_params": {
-        "model": "opencode_go/muse-spark-1.2-contributor",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:muse-spark-1.2-contributor",
-        "route": "opencode-go",
-        "canonical": "muse-spark-1.2",
-        "access_groups": [
-          "opencode-go"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "opencode-go/muse-spark-1.3",
       "litellm_params": {
         "model": "opencode_go/muse-spark-1.3-contributor",
@@ -11496,34 +11329,6 @@
         "id": "opencode-go:qwen3.8-flash",
         "route": "opencode-go",
         "canonical": "qwen3.8-flash",
-        "access_groups": [
-          "opencode-go"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "opencode-go/step-5",
-      "litellm_params": {
-        "model": "opencode_go/step-5",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:step-5",
-        "route": "opencode-go",
-        "canonical": "step-5",
         "access_groups": [
           "opencode-go"
         ],
@@ -11600,34 +11405,6 @@
           "paid"
         ],
         "account": "vibe-api"
-      }
-    },
-    {
-      "model_name": "paid/gemini-decision-1",
-      "litellm_params": {
-        "model": "opencode_go/gemini-decision-1",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:gemini-decision-1",
-        "route": "opencode-go",
-        "canonical": "gemini-decision-1",
-        "access_groups": [
-          "paid"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
       }
     },
     {
@@ -11885,34 +11662,6 @@
       }
     },
     {
-      "model_name": "paid/gpt-6-luna",
-      "litellm_params": {
-        "model": "opencode_go/gpt-6-luna",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:gpt-6-luna",
-        "route": "opencode-go",
-        "canonical": "gpt-6-luna",
-        "access_groups": [
-          "paid"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "paid/hy4-flash",
       "litellm_params": {
         "model": "opencode_go/hy4-flash",
@@ -11931,34 +11680,6 @@
         "id": "opencode-go:hy4-flash",
         "route": "opencode-go",
         "canonical": "hy4-flash",
-        "access_groups": [
-          "paid"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "paid/jev-1.14.0",
-      "litellm_params": {
-        "model": "opencode_go/jev-1.14",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:jev-1.14",
-        "route": "opencode-go",
-        "canonical": "jev-1.14.0",
         "access_groups": [
           "paid"
         ],
@@ -12713,34 +12434,6 @@
       }
     },
     {
-      "model_name": "paid/muse-spark-1.2",
-      "litellm_params": {
-        "model": "opencode_go/muse-spark-1.2-contributor",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:muse-spark-1.2-contributor",
-        "route": "opencode-go",
-        "canonical": "muse-spark-1.2",
-        "access_groups": [
-          "paid"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "paid/muse-spark-1.3",
       "litellm_params": {
         "model": "opencode_go/muse-spark-1.3-contributor",
@@ -12787,34 +12480,6 @@
         "id": "opencode-go:qwen3.8-flash",
         "route": "opencode-go",
         "canonical": "qwen3.8-flash",
-        "access_groups": [
-          "paid"
-        ],
-        "account": "opencode-go",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "paid/step-5",
-      "litellm_params": {
-        "model": "opencode_go/step-5",
-        "litellm_credential_name": "opencode-go",
-        "extra_headers": {
-          "x-opencode-session": "litellm-proxy"
-        },
-        "order": 1,
-        "weight": 1,
-        "max_budget": 40,
-        "budget_duration": "30d",
-        "cooldown_time": 900,
-        "stream_timeout": 30
-      },
-      "model_info": {
-        "id": "opencode-go:step-5",
-        "route": "opencode-go",
-        "canonical": "step-5",
         "access_groups": [
           "paid"
         ],
