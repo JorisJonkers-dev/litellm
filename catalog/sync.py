@@ -761,7 +761,8 @@ def list_models(entry, env, http, rules=None, reference=None, any_provider=None)
         # Google's OpenAI-compatible list names ids "models/<id>"; the id is what a caller sends.
         model_id = str(item["id"]).removeprefix("models/") if kind == "google" else item["id"]
         name = item.get("name") or item.get("display_name") or item.get("displayName") or model_id
-        out = {"id": model_id, "name": name, "context_length": None, "free": False, "chat": None}
+        out = {"id": model_id, "name": name, "context_length": None, "free": False, "chat": None,
+               "priced": priced_above_zero(item)}
         out["modality"] = modality(kind, dict(item, id=model_id))
         # OpenCode Go names the model it serves ("zhipuai/glm-5.3") beside its own id.
         if item.get("canonical_id"):
@@ -2271,6 +2272,23 @@ def stale_answer(meta, key_changed, now):
     return now - probed > PROBE_ANSWER_TTL
 
 
+def carry_reference(item, old):
+    """The listed `item`, with what models.dev told an earlier run put back while models.dev is unreadable.
+
+    A free copy leaves the catalogue only when its provider stops listing it or shows it is no longer free
+    (owner, 2026-12-07), never because a public catalogue was down for one run. Only what the reference adds is
+    carried (chat evidence, a free price); the listing still decides everything it says itself, so a listing that
+    now prices the model above zero is not carried.
+    """
+    item = dict(item)
+    if not item.get("chat_evidence") and old.get("chat_evidence") and item.get("modality") == "chat":
+        item["chat_evidence"] = old["chat_evidence"]
+    if (not item.get("free") and old.get("free") and old.get("free_source") == "models.dev"
+            and not item.get("paid_only") and not item.get("priced")):
+        item.update(free=True, free_source="models.dev")
+    return item
+
+
 def build(env, http, previous, now, probe_ids=(), rules=None):
     """The catalogue, and counts. `previous` is the last published catalogue (the cache). `probe_ids` names
     `<route>/<model>` ids to send one real chat request to (a person's debugging; the sync never does it by itself)."""
@@ -2289,6 +2307,9 @@ def build(env, http, previous, now, probe_ids=(), rules=None):
     log = lambda line: print(f"catalog: {line}", file=sys.stderr)
     reference = reference_index(rules, env, http, log)
     traffic = traffic_evidence(env, http, log)
+    # models.dev could not be read (a timeout, a 5xx): that says nothing about any model, so what an earlier run
+    # learned from it is kept (carry_reference) instead of every free copy that needed it falling out at once.
+    reference_down = bool((rules or {}).get("reference")) and not reference
     for entry in ROUTES:
         route = entry["route"]
         if route == "cloudflare" and account_error:
@@ -2345,8 +2366,10 @@ def build(env, http, previous, now, probe_ids=(), rules=None):
         for item in sorted(listed, key=lambda m: m["id"]):
             full = f"{route}/{item['id']}"
             old = cache.get(full)
+            if reference_down and old:
+                item = carry_reference(item, old.get("metadata") or {})
             meta = {"name": item["name"], "context_length": item["context_length"], "free": item["free"], "modality": item["modality"]}
-            for field in ("canonical_id", "resolves_to", "api", "api_base", "price", "chat_evidence"):
+            for field in ("canonical_id", "resolves_to", "api", "api_base", "price", "chat_evidence", "free_source"):
                 if item.get(field):
                     meta[field] = item[field]
             if old and not stale_answer(old.get("metadata") or {}, key_changed, now):

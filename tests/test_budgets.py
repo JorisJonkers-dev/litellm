@@ -60,12 +60,6 @@ class Windows(unittest.TestCase):
 
 
 class Accounts(unittest.TestCase):
-    def test_the_owners_caps(self):
-        budgets = sync.account_budgets(RULES)
-        self.assertEqual({r: (b["max_budget"], b["budget_duration"]) for r, b in budgets.items()}, {
-            "vibe": (255, "1mo"), "vibe-study": (127, "1mo"), "vibe-api": (25.5, "1mo"), "vibe-study-api": (12.7, "1mo"),
-            "anthropic": (90, "30d"), "opencode-go": (40, "30d")})
-
     def test_a_route_is_billed_by_one_account(self):
         rules = {"accounts": {"a": {"routes": ["x"], "max_budget": 1, "window": {"days": 1}},
                               "b": {"routes": ["x"], "max_budget": 1, "window": {"days": 1}}}}
@@ -93,7 +87,6 @@ class Accounts(unittest.TestCase):
             self.assertEqual(info["id"].split(":")[0], info["route"])
             self.assertNotIn("/", info["id"])
             seen.add(info["route"])
-        self.assertTrue({"vibe", "opencode-go"} <= seen)
 
     def test_the_route_wildcards_name_their_account(self):
         config = (ROOT / "config" / "config.yaml").read_text()

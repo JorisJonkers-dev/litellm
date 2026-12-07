@@ -57,6 +57,8 @@ Call `free/<model>` (`free/glm-4.7-flash`, `free/gpt-oss-120b`, `free/gemma-4-31
 | vercel | | monthly credits (learned) | | account | unconfirmed |
 | others (electronhub, neosantara, typhoon, gonka, nvidia) | | learned only | | deployment (402: account) | none published |
 
+**Tests do not pin live data (owner, 2026-12-07).** The hourly refresh regenerates `config/models.generated.yaml` and the alias block and merges itself when the suite passes, so a test may read those files only to check a rule over every entry (free copies cost zero and sit in the access group `free` alone, no Go copy is free, every alias target exists), never to expect a named model, group, provider id or count. Behaviour tests use synthetic catalogues and the frozen `FIXTURE` rules in `tests/test_free_limits.py`; `catalog/routing.json` is read only to check that it loads and validates. A free copy leaves the generated file only when its provider stops listing it (two runs) or the listing, price or plan says it is no longer free: models.dev being unreadable keeps what an earlier run learned from it (`carry_reference()`), and a route whose listing failed keeps its last entries.
+
 `tests/test_free_groups.py` and `tests/test_free_limits.py` cover the clustering, the plan, the limits, the generated file and the callback (fake headers and clock); the Router tests run where `litellm` is importable, so run them in the image: `docker run --rm -v "$PWD":/repo --entrypoint python <image> -W ignore -m unittest discover -s /repo/tests -p 'test_free*.py'`.
 
 ## Paid groups

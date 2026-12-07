@@ -453,6 +453,32 @@ class Build(unittest.TestCase):
         found = sync.list_models(entry, {"KILO_API_BASE": "https://kilo/v1"}, Http(lists=lists), self.RULES_DEV, None)
         self.assertFalse(any(m["free"] for m in found))
 
+    def test_an_unreadable_public_catalogue_keeps_what_an_earlier_run_learned_from_it(self):
+        """A free copy leaves only when its provider stops listing it or prices it; models.dev being down says nothing."""
+        env = {"MODELS_DEV_URL": "https://dev/api.json", "KILO_API_BASE": "https://kilo/v1", "KILO_API_KEY": "k"}
+        rules = {"reference": {"kilo": "kilo"}, "cooldowns": {}, "tiers": []}
+        listing = {"data": [{"id": "v/free-one"}, {"id": "v/priced-in-list", "pricing": {"prompt": "0.000001", "completion": "0"}}]}
+        up = Http(lists={"https://kilo/v1/models": listing, "https://dev/api.json": self.DEV})
+        first, _ = sync.build(env, up, {}, NOW, rules=rules)
+        self.assertTrue(first["providers"]["kilo"]["models"][0]["metadata"]["free"])
+        down = Http(lists={"https://kilo/v1/models": listing})  # models.dev answers nothing
+        again, _ = sync.build(env, down, first, NOW, rules=rules)
+        self.assertEqual({m["id"]: m["metadata"]["free"] for m in again["providers"]["kilo"]["models"]},
+                         {"kilo/v/free-one": True, "kilo/v/priced-in-list": False})
+        # a listing that now prices the model above zero is not overridden by the remembered answer
+        repriced = {"data": [{"id": "v/free-one", "pricing": {"prompt": "0.000001", "completion": "0"}}]}
+        after, _ = sync.build(env, Http(lists={"https://kilo/v1/models": repriced}), first, NOW, rules=rules)
+        self.assertFalse(after["providers"]["kilo"]["models"][0]["metadata"]["free"])
+        # without the earlier run there is nothing to carry: the listing alone decides, as before
+        fresh, _ = sync.build(env, down, {}, NOW, rules=rules)
+        self.assertFalse(any(m["metadata"]["free"] for m in fresh["providers"]["kilo"]["models"]))
+
+    def test_chat_evidence_from_the_public_catalogue_survives_it_being_unreadable(self):
+        old = {"chat_evidence": "models.dev", "free": True, "free_source": "models.dev"}
+        self.assertEqual(sync.carry_reference({"modality": "chat", "free": False}, old)["chat_evidence"], "models.dev")
+        self.assertNotIn("chat_evidence", sync.carry_reference({"modality": "other", "free": False}, old))
+        self.assertFalse(sync.carry_reference({"modality": "chat", "free": False, "paid_only": True}, old)["free"])
+
     def test_inferbase_is_a_plan_route_and_zai_stays_gated(self):
         ref = sync.reference_index(self.RULES_DEV, {"MODELS_DEV_URL": "https://dev/api.json"}, Http(lists={"https://dev/api.json": self.DEV}))
         entry = next(e for e in sync.ROUTES if e["route"] == "inferbase")
@@ -1127,14 +1153,10 @@ class FreeSignals(unittest.TestCase):
         # Z.ai is not in free_all: a probe that is answered would not show the id is free
         free, _ = self.listed("zai", [{"id": "glm-4.7-flash"}, {"id": "glm-5"}], {"free_ids": {"zai": ["glm-4.7-flash"]}, "free_all": ["groq"]})
         self.assertEqual(free, {"glm-4.7-flash": True, "glm-5": False})
-        self.assertEqual(sync.load_rules()["free_all"],
-                         ["groq", "cloudflare", "inferbase", "cohere", "sealion", "typhoon", "gonka", "bazaarlink", "neosantara", "poe"])
 
     def test_no_card_routes_take_every_listed_chat_model_and_poe_and_zai_stay_gated(self):
-        rules = sync.load_rules()
-        # Plugsky's free plan serves plugsky-micro and plugsky-lite only (plugsky.com/pricing): it is on free_ids.
-        self.assertEqual(rules["free_ids"]["plugsky"], ["plugsky-micro", "plugsky-lite"])
-        self.assertNotIn("plugsky", rules["free_all"])
+        routes = ("cohere", "sealion", "typhoon", "gonka", "poe", "inferbase")
+        rules = {"free_all": list(routes), "free_by": {route: "plan" for route in routes}}
         for route in ("cohere", "sealion", "typhoon", "gonka", "poe", "inferbase"):
             self.assertEqual(sync.free_by(rules, route), "plan", route)
             data = [{"id": "a", "pricing": {"prompt": "0.001", "completion": "0.002"}}, {"id": "b"}]
@@ -1147,7 +1169,7 @@ class FreeSignals(unittest.TestCase):
             self.assertFalse(sync.approves_all(rules, route), route)
 
     def test_a_listed_route_is_free_only_on_an_explicit_zero_price(self):
-        rules = sync.load_rules()
+        rules = {"free_all": ["bazaarlink", "neosantara"], "free_by": {"bazaarlink": "listed", "neosantara": "listed"}}
         items = [{"id": "zero", "pricing": {"prompt": "0", "completion": "0"}},
                  {"id": "zero-num", "pricing": {"prompt": 0, "completion": 0, "currency": "IDR"}},
                  {"id": "paid", "pricing": {"prompt": "2e-7", "completion": "4e-7"}},
@@ -1429,11 +1451,6 @@ class PlanFreeRoutes(unittest.TestCase):
         for rules in ({"free_ids": {"together": ["approved"]}, "free_by": {"together": "price"}}, {"free_ids": {"together": ["approved"]}}):
             self.assertEqual(self.listed("together", self.PRICED, rules), {"approved": False, "other": False})
 
-    def test_the_shipped_rules_name_how_each_static_route_is_free(self):
-        rules = sync.load_rules()
-        self.assertEqual({r: sync.free_by(rules, r) for r in ("groq", "cloudflare", "zai", "together", "typhoon", "neosantara")},
-                         {"groq": "plan", "cloudflare": "plan", "zai": "plan", "together": "price", "typhoon": "plan", "neosantara": "listed"})
-
     def test_an_unknown_free_by_value_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "r.json")
@@ -1451,7 +1468,7 @@ class PlanFreeRoutes(unittest.TestCase):
         self.assertEqual(self.listed("typhoon", [{"id": "x"}], {"free_ids": {"typhoon": ["gone"]}}), {"x": False})
 
     def test_a_priced_groq_id_is_probed_and_deployed_once_usable(self):
-        rules = dict(sync.load_rules(), free_ids={"groq": ["approved"]}, free_all=[])
+        rules = {"free_ids": {"groq": ["approved"]}, "free_by": {"groq": "plan"}}
         http = Http(lists={"https://groq/v1/models": {"data": self.PRICED}})
         cat, _ = sync.build({"GROQ_API_BASE": "https://groq/v1", "GROQ_API_KEY": "k"}, http, {}, NOW, rules=rules)
         meta = {m["id"]: m["metadata"] for m in cat["providers"]["groq"]["models"]}
@@ -1513,7 +1530,7 @@ class CandidatesAreChatModels(unittest.TestCase):
 
 
 class InjectedApprovedIds(unittest.TestCase):
-    RULES = dict(sync.load_rules(), free_ids={"zai": ["glm-4.7-flash"]})
+    RULES = {"free_ids": {"zai": ["glm-4.7-flash"]}, "free_by": {"zai": "plan"}}
     # Z.ai's list does not carry the flash ids, so the listing has nothing to say about it: it needs one probe, within the cap.
 
     def build(self):
