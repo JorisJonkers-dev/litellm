@@ -234,11 +234,12 @@ class OpenRouterFree(unittest.TestCase):
 
     def test_the_generated_file_holds_the_openrouter_free_chat_models_and_the_router(self):
         # Which ids OpenRouter lists free changes with the catalogue, so only the rules are checked: each is a free chat id, the router is no model.
-        ids = {e["litellm_params"]["model"].removeprefix("openrouter/") for e in GENERATED
-               if e["model_info"].get("route") == "openrouter" and e["model_name"].startswith("free/")}
-        self.assertTrue(ids)
-        for model_id in ids:
-            self.assertTrue(model_id.endswith(":free"), model_id)
+        # A free id is a `:free` one or one OpenRouter prices at zero (a stealth model such as `stealth/tinsel-alpha`).
+        entries = [e for e in GENERATED if e["model_info"].get("route") == "openrouter" and e["model_name"].startswith("free/")]
+        self.assertTrue(entries)
+        for e in entries:
+            model_id = e["litellm_params"]["model"].removeprefix("openrouter/")
+            self.assertEqual((e["litellm_params"]["input_cost_per_token"], e["litellm_params"]["output_cost_per_token"]), (0, 0), model_id)
             self.assertIsNone(sync.FREE_NON_CHAT.search(model_id), model_id)
         self.assertIn("free-router/openrouter", {e["model_name"] for e in GENERATED if e["model_info"].get("route") == "openrouter"})
 
@@ -390,55 +391,25 @@ class Generated(unittest.TestCase):
         for spelling in (k for k in (REAL.get("free_aliases") or {}) if not k.startswith("_")):
             self.assertNotIn(f"free/{spelling}", sizes)
 
-    # Near misses the audit kept apart on purpose, with the reason (see AGENTS.md, Free groups).
-    KEPT_APART = {
-        frozenset({"codestral", "codestral-2508"}): "codestral is a moving alias (models.dev: 2024-05 or 25.08 by provider)",
-        frozenset({"qwen2.5-coder-32b", "qwen2.5-coder-32b-instruct"}): "Qwen2.5-Coder-32B is the base model, -instruct the chat tune",
-        frozenset({"typhoon-ocr", "typhoon-ocr-preview"}): "one provider lists both as separate models",
-        frozenset({"gemini-3-flash", "gemini-3-flash-preview"}): "Google lists both as separate models",
-        frozenset({"gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview"}): "a preview and its GA release are separate releases",
-        frozenset({"gemini-3.1-pro", "gemini-3.1-pro-preview"}): "a preview and its release are separate releases (as gemini-3.1-flash-lite)",
-        frozenset({"deepseek-v4-flash", "deepseek-v4-flash-0731"}): "models.dev lists the April and the 0731 release as two models",
-        frozenset({"qwen3.8-max", "qwen3.8-max-0902"}): "models.dev lists Qwen3.8 Max (2026-08-03) and Qwen3.8 Max 0902 (2026-09-02) as two releases",
-        frozenset({"gemma-4-26b-a4b", "gemma-4-26b-a4b-it"}): "a bare id may be the base model: models.dev lists only the -it chat tune (as qwen2.5-coder)",
-        frozenset({"llama-3.2-11b-vision", "llama-3.2-11b-vision-instruct"}): "Meta publishes Llama-3.2-11B-Vision (base) and -Instruct (chat tune) as two models (as qwen2.5-coder)",
-    }
-
-    def test_no_free_group_is_a_near_miss_of_another(self):
-        """Two free groups whose ids differ only by punctuation or a variant marker are one model or a listed exception.
-
-        A date stamp is a release: `codestral` or `mistral-large` (a moving alias a provider keeps pointing at its newest
-        release) and `codestral-2508` (that release, pinned) are different groups by design, and so are two stamps. So a
-        provider listing a new bare alias, or a new dated release, never fails this; only the same stamp spelled two ways does.
-        """
-        import re
-        def key(name):
-            name = re.sub(r"free$", "", name.split(":")[0])
-            stamp = re.search(r"[-_.]?(\d{4}|\d{6}|\d{8})$", name)
-            name = name[:stamp.start()] if stamp else name
-            name = re.sub(r"[-_](it|instruct|chat|preview|latest|exp)$", "", name)
-            return re.sub(r"[^a-z0-9]", "", name), stamp.group(1) if stamp else ""
-        by_key = {}
-        # An alias added since the file was generated already merges its names: the next sync writes them as one.
-        aliases = {k: v for k, v in (REAL.get("free_aliases") or {}).items() if not k.startswith("_")}
-        for name in {aliases.get(n, n) for n in (e["model_name"][len("free/"):] for e in self.free_entries())}:
-            by_key.setdefault(key(name), set()).add(name)
-        clashes = [frozenset(names) for names in by_key.values() if len(names) > 1]
-        self.assertEqual([c for c in clashes if c not in self.KEPT_APART], [])
-
     def test_the_near_miss_rule_still_catches_one_model_spelled_two_ways(self):
         """The rule itself, on synthetic names: a bare alias and a dated release pass, a stamp or variant spelled two ways does not."""
-        import re
-        def key(name):
-            stamp = re.search(r"[-_.]?(\d{4}|\d{6}|\d{8})$", name)
-            name = name[:stamp.start()] if stamp else name
-            name = re.sub(r"[-_](it|instruct|chat|preview|latest|exp)$", "", name)
-            return re.sub(r"[^a-z0-9]", "", name), stamp.group(1) if stamp else ""
+        key = sync.near_miss_key
         self.assertNotEqual(key("alpha-large"), key("alpha-large-2512"))
         self.assertNotEqual(key("alpha-large-2512"), key("alpha-large-2601"))
         self.assertEqual(key("alpha-mini4"), key("alpha-mini-4"))
         self.assertEqual(key("alpha-7b"), key("alpha-7b-instruct"))
         self.assertEqual(key("alpha-large-2512"), key("alpha-large.2512"))
+        self.assertEqual(key("alpha-7bfree"), key("alpha-7b:free"))
+
+    def test_near_misses_are_reported_for_the_owner_and_the_kept_apart_pairs_are_not(self):
+        """A new near miss comes from the catalogue, so it never fails the refresh: its pull request body names it."""
+        names = ["free/alpha-7b", "free/alpha-7b-instruct", "free/codestral", "free/codestral-2508", "free/beta"]
+        self.assertEqual(sync.near_misses(names, {}), [["alpha-7b", "alpha-7b-instruct"]])
+        self.assertEqual(sync.near_misses(names, {"alpha-7b-instruct": "alpha-7b"}), [])
+        self.assertEqual(sync.near_misses(["free/gemini-3-flash", "free/gemini-3-flash-preview"], {}), [])
+        text = sync.render_models([{"name": n, "litellm_params": {}, "model_info": {}} for n in names])
+        self.assertIn("- `alpha-7b`, `alpha-7b-instruct`", sync.models_body("", text))
+        self.assertNotIn("may be one model", sync.models_body("", sync.render_models([])))
 
     def test_each_free_deployment_carries_its_routes_limits(self):
         for entry in self.free_entries():
