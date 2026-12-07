@@ -2544,6 +2544,31 @@
     {
       "model_name": "free/ernie-5.5-flash-preview",
       "litellm_params": {
+        "model": "openai/ernie-5.5-flash-preview:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/ernie-5.5-flash-preview:free",
+        "route": "unorouter",
+        "canonical": "ernie-5.5-flash-preview",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/ernie-5.5-flash-preview",
+      "litellm_params": {
         "model": "neosantara/ernie-5.5-flash-preview-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -2562,10 +2587,7 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "free tier, limits not published (learned from the provider's answers)"
       }
     },
     {
@@ -3365,32 +3387,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/gemini-robotics-er-2-preview",
-      "litellm_params": {
-        "model": "openai/gemini-robotics-er-2-preview:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-robotics-er-2-preview:free",
-        "route": "unorouter",
-        "canonical": "gemini-robotics-er-2-preview",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
