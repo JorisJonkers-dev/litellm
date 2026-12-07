@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.0](https://github.com/JorisJonkers-dev/litellm/compare/v2.1.2...v2.2.0) (2026-12-07)
+
+
+### Features
+
+* **release:** let a release of model refreshes only merge itself ([#452](https://github.com/JorisJonkers-dev/litellm/issues/452)) ([acc131f](https://github.com/JorisJonkers-dev/litellm/commit/acc131fbc3969dedd956a7b227fc2be0089d5be1))
+
+
+### Bug Fixes
+
+* **models:** refresh the generated model deployments ([#448](https://github.com/JorisJonkers-dev/litellm/issues/448)) ([0879041](https://github.com/JorisJonkers-dev/litellm/commit/0879041807bf5d0352d25a4f092b61c7689a9412))
+* **models:** refresh the generated model deployments ([#451](https://github.com/JorisJonkers-dev/litellm/issues/451)) ([8bff38d](https://github.com/JorisJonkers-dev/litellm/commit/8bff38d88e37680dc8070d9e67dc8aa6f6c949d1))
+
 ## [2.1.2](https://github.com/JorisJonkers-dev/litellm/compare/v2.1.1...v2.1.2) (2026-12-07)
 
 
