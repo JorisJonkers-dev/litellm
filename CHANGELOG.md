@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.2](https://github.com/JorisJonkers-dev/litellm/compare/v2.1.1...v2.1.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **catalog:** let the hourly model refresh merge itself ([#446](https://github.com/JorisJonkers-dev/litellm/issues/446)) ([1f79210](https://github.com/JorisJonkers-dev/litellm/commit/1f79210172179ea87549daeb3c5e40bd601c19d0))
+
 ## [2.1.1](https://github.com/JorisJonkers-dev/litellm/compare/v2.1.0...v2.1.1) (2026-12-06)
 
 
