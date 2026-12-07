@@ -54,9 +54,12 @@ jobs:
         if: steps.release.outputs.pr != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          PR: ${{ fromJSON(steps.release.outputs.pr).number }}
+          # The PR as JSON; parsed in the shell, since the expression parser fails on an empty output.
+          PR_JSON: ${{ steps.release.outputs.pr }}
           REPO: ${{ github.repository }}
         run: |
+          PR=$(printf '%s' "$PR_JSON" | jq -r '.number // empty' 2>/dev/null || true)
+          [ -n "$PR" ] || { echo "no release PR in this run"; exit 0; }
           last=$(gh release view --repo "$REPO" --json tagName -q .tagName)
           if gh api "repos/$REPO/compare/$last...main" --jq '.commits[].commit.message | split("\n")[0]' | sh scripts/refresh-only-release.sh; then
             gh pr merge "$PR" --repo "$REPO" --auto --squash
