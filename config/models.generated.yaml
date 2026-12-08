@@ -297,6 +297,31 @@
     {
       "model_name": "auto/glm-5.3-flash",
       "litellm_params": {
+        "model": "openai/glm-5.3-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/glm-5.3-flash:free",
+        "route": "unorouter",
+        "canonical": "glm-5.3-flash",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "auto/glm-5.3-flash",
+      "litellm_params": {
         "model": "neosantara/glm-5.3-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -3291,6 +3316,31 @@
       }
     },
     {
+      "model_name": "free/gemini-4-hydrogen",
+      "litellm_params": {
+        "model": "openai/gemini-4-hydrogen:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-4-hydrogen:free",
+        "route": "unorouter",
+        "canonical": "gemini-4-hydrogen",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
       "model_name": "free/gemini-4-neon",
       "litellm_params": {
         "model": "gemini/gemini-4-neon",
@@ -4656,6 +4706,31 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/glm-5.3-flash",
+      "litellm_params": {
+        "model": "openai/glm-5.3-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/glm-5.3-flash:free",
+        "route": "unorouter",
+        "canonical": "glm-5.3-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -8976,31 +9051,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/particle-1",
-      "litellm_params": {
-        "model": "openai/particle-1:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/particle-1:free",
-        "route": "unorouter",
-        "canonical": "particle-1",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
       }
     },
     {
