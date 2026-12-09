@@ -2782,10 +2782,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/gemini-3-flash",
+      "litellm_params": {
+        "model": "openai/gemini-3-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-3-flash:free",
+        "route": "unorouter",
+        "canonical": "gemini-3-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -7795,6 +7817,30 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/muse-ember-1.1",
+      "litellm_params": {
+        "model": "openai/meta/muse-ember-1.1:free",
+        "litellm_credential_name": "naga",
+        "order": 6,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/naga/meta/muse-ember-1.1:free",
+        "route": "naga",
+        "canonical": "muse-ember-1.1",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "100 requests a day per account"
       }
     },
     {
