@@ -8,7 +8,7 @@
 # main-stable names no version, so the lock refuses the image.
 # The non-root variant of the LiteLLM release: its app and migration paths are owned by its user
 # (nobody), and HOME is /app.
-FROM ghcr.io/berriai/litellm-non_root:v1.109.1@sha256:e9e15fe17b66fc8cda6ff7e18914e1d452785ca404fa20336ec447152f86daba
+FROM ghcr.io/berriai/litellm-non_root:1.110.4@sha256:c626bac46847bc539118c252a63c430728088e1cd0707ca39ff4ed5f7868057a
 
 COPY config/config.yaml /app/config.yaml
 # The config's `include` resolves next to it, so the generated deployments land in /app too.
