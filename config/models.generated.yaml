@@ -53,7 +53,7 @@
     {
       "model_name": "auto/deepseek-v4.1-flash",
       "litellm_params": {
-        "model": "openai/deepseek-v4.1-flash-1017:free",
+        "model": "openai/deepseek-v4.1-flash:free",
         "litellm_credential_name": "unorouter",
         "order": 5,
         "weight": 1,
@@ -64,7 +64,7 @@
         "stream_timeout": 25
       },
       "model_info": {
-        "id": "free/unorouter/deepseek-v4.1-flash-1017:free",
+        "id": "free/unorouter/deepseek-v4.1-flash:free",
         "route": "unorouter",
         "canonical": "deepseek-v4.1-flash",
         "access_groups": [
@@ -1099,31 +1099,6 @@
     {
       "model_name": "free/agnes-3.0-flash",
       "litellm_params": {
-        "model": "openai/agnes-3.0-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/agnes-3.0-flash:free",
-        "route": "unorouter",
-        "canonical": "agnes-3.0-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/agnes-3.0-flash",
-      "litellm_params": {
         "model": "neosantara/agnes-3.0-flash",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -1142,7 +1117,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)"
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -2440,7 +2418,7 @@
     {
       "model_name": "free/deepseek-v4.1-flash",
       "litellm_params": {
-        "model": "openai/deepseek-v4.1-flash-1017:free",
+        "model": "openai/deepseek-v4.1-flash:free",
         "litellm_credential_name": "unorouter",
         "order": 5,
         "weight": 1,
@@ -2451,7 +2429,7 @@
         "stream_timeout": 25
       },
       "model_info": {
-        "id": "free/unorouter/deepseek-v4.1-flash-1017:free",
+        "id": "free/unorouter/deepseek-v4.1-flash:free",
         "route": "unorouter",
         "canonical": "deepseek-v4.1-flash",
         "access_groups": [
@@ -8887,6 +8865,62 @@
       }
     },
     {
+      "model_name": "free/olala-v1.0-mini-7a1b",
+      "litellm_params": {
+        "model": "ovhcloud/Olala-v1.0-mini-7A1B",
+        "litellm_credential_name": "ovh",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 2,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/ovh/Olala-v1.0-mini-7A1B",
+        "route": "ovh",
+        "canonical": "olala-v1.0-mini-7a1b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "2 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "free/olala-v1.0-summarise",
+      "litellm_params": {
+        "model": "ovhcloud/Olala-v1.0-summarise",
+        "litellm_credential_name": "ovh",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 2,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/ovh/Olala-v1.0-summarise",
+        "route": "ovh",
+        "canonical": "olala-v1.0-summarise",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "2 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/olala-v1.0-translate",
       "litellm_params": {
         "model": "ovhcloud/Olala-v1.0-translate",
@@ -10378,6 +10412,34 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "free/solaria-3",
+      "litellm_params": {
+        "model": "ovhcloud/solaria-3",
+        "litellm_credential_name": "ovh",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 2,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/ovh/solaria-3",
+        "route": "ovh",
+        "canonical": "solaria-3",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "2 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
