@@ -5914,33 +5914,6 @@
       }
     },
     {
-      "model_name": "free/inkling",
-      "litellm_params": {
-        "model": "poe/inkling",
-        "litellm_credential_name": "poe",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/poe/inkling",
-        "route": "poe",
-        "canonical": "inkling",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/inkling-2-mini",
       "litellm_params": {
         "model": "nvidia_nim/thinkingmachines/inkling-2-mini",
