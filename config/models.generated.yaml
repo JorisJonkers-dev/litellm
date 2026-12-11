@@ -3609,31 +3609,6 @@
       "model_name": "free/gemma-4-26b-a4b-it-chimerax",
       "litellm_params": {
         "model": "openai/gemma-4-26b-a4b-it-chimerax:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemma-4-26b-a4b-it-chimerax:free",
-        "route": "unorouter",
-        "canonical": "gemma-4-26b-a4b-it-chimerax",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/gemma-4-26b-a4b-it-chimerax",
-      "litellm_params": {
-        "model": "openai/gemma-4-26b-a4b-it-chimerax:free",
         "litellm_credential_name": "routeway",
         "order": 6,
         "weight": 1,
@@ -3651,7 +3626,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "200 requests a day per account; 1 in flight"
+        "free_limit": "200 requests a day per account; 1 in flight",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -10572,10 +10550,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "40 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "40 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/step-5-preview",
+      "litellm_params": {
+        "model": "openai/step-5-preview:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/step-5-preview:free",
+        "route": "unorouter",
+        "canonical": "step-5-preview",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
