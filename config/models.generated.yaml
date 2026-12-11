@@ -3316,31 +3316,6 @@
       }
     },
     {
-      "model_name": "free/gemini-4-hydrogen",
-      "litellm_params": {
-        "model": "openai/gemini-4-hydrogen:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-4-hydrogen:free",
-        "route": "unorouter",
-        "canonical": "gemini-4-hydrogen",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
       "model_name": "free/gemini-4-neon",
       "litellm_params": {
         "model": "gemini/gemini-4-neon",
@@ -3907,30 +3882,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/gemma-4-31b-it",
-      "litellm_params": {
-        "model": "openai/google/gemma-4-31b-it:free",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/google/gemma-4-31b-it:free",
-        "route": "kilo",
-        "canonical": "gemma-4-31b-it",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
       }
     },
     {
@@ -6376,30 +6327,6 @@
     {
       "model_name": "free/lfm-3-1.7b",
       "litellm_params": {
-        "model": "openai/liquid/lfm-3-1.7b:free",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/liquid/lfm-3-1.7b:free",
-        "route": "kilo",
-        "canonical": "lfm-3-1.7b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
-      }
-    },
-    {
-      "model_name": "free/lfm-3-1.7b",
-      "litellm_params": {
         "model": "openrouter/liquid/lfm-3-1.7b:free",
         "litellm_credential_name": "openrouter",
         "order": 5,
@@ -6530,6 +6457,34 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "300 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "free/llama-3.2-3b",
+      "litellm_params": {
+        "model": "openai/llama-3.2-3b:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/llama-3.2-3b:free",
+        "route": "unorouter",
+        "canonical": "llama-3.2-3b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -9766,6 +9721,34 @@
       }
     },
     {
+      "model_name": "free/qwen3.5-flash",
+      "litellm_params": {
+        "model": "openai/qwen3.5-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/qwen3.5-flash:free",
+        "route": "unorouter",
+        "canonical": "qwen3.5-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/qwen3.6-27b",
       "litellm_params": {
         "model": "openai/qwen3.6-27b:free",
@@ -9913,6 +9896,34 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "free/qwen3.7-plus",
+      "litellm_params": {
+        "model": "openai/qwen3.7-plus:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/qwen3.7-plus:free",
+        "route": "unorouter",
+        "canonical": "qwen3.7-plus",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -10125,6 +10136,31 @@
     {
       "model_name": "free/qwen3.8-max",
       "litellm_params": {
+        "model": "openai/qwen3.8-max:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/qwen3.8-max:free",
+        "route": "unorouter",
+        "canonical": "qwen3.8-max",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/qwen3.8-max",
+      "litellm_params": {
         "model": "openai/qwen3-8-max",
         "litellm_credential_name": "inferbase",
         "order": 10,
@@ -10144,10 +10180,7 @@
         "max_input_tokens": 8192,
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "free tier, limits not published (learned from the provider's answers)"
       }
     },
     {
