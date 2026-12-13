@@ -262,7 +262,6 @@ router_settings:
     "free/glm": "free/glm-5.3"
     "free/glm-flash": "free/glm-5.3-flash"
     "free/mistral-large": "free/mistral-large-4"
-    "free/gemini-flash": "free/gemini-3.8-flash"
     "free/gemini-pro": "free/gemini-3.1-pro"
     "paid/deepseek-flash": "paid/deepseek-v4.1-flash"
     "paid/glm": "paid/glm-5.4"
