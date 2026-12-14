@@ -259,7 +259,6 @@ router_settings:
   # BEGIN aliases (rendered from catalog/routing.json by `python3 catalog/sync.py --render-aliases`; do not edit by hand)
   model_group_alias:
     "free/deepseek-pro": "free/deepseek-v4-pro"
-    "free/glm": "free/glm-5.3"
     "free/glm-flash": "free/glm-5.3-flash"
     "free/mistral-large": "free/mistral-large-4"
     "free/codestral": "free/codestral-2508"
