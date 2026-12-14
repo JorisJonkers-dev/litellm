@@ -1776,31 +1776,6 @@
     {
       "model_name": "free/command-a-plus-05-2026",
       "litellm_params": {
-        "model": "openai/command-a-plus-05-2026:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/command-a-plus-05-2026:free",
-        "route": "unorouter",
-        "canonical": "command-a-plus-05-2026",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/command-a-plus-05-2026",
-      "litellm_params": {
         "model": "cohere_chat/command-a-plus-05-2026",
         "litellm_credential_name": "cohere",
         "order": 9,
@@ -1820,7 +1795,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1,000 requests a month per account; 20 requests a minute per model"
+        "free_limit": "1,000 requests a month per account; 20 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -6777,6 +6755,31 @@
     {
       "model_name": "free/mimo-v2.6-flash",
       "litellm_params": {
+        "model": "openai/mimo-v2.6-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/mimo-v2.6-flash:free",
+        "route": "unorouter",
+        "canonical": "mimo-v2.6-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/mimo-v2.6-flash",
+      "litellm_params": {
         "model": "neosantara/mimo-v2.6-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -8942,10 +8945,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "300 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/phonellm-mini-alpha-2",
+      "litellm_params": {
+        "model": "openai/phonellm-mini-alpha-2:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/phonellm-mini-alpha-2:free",
+        "route": "unorouter",
+        "canonical": "phonellm-mini-alpha-2",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -9883,6 +9908,31 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/qwen3.8-27b",
+      "litellm_params": {
+        "model": "openai/qwen3.8-27b:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/qwen3.8-27b:free",
+        "route": "unorouter",
+        "canonical": "qwen3.8-27b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
