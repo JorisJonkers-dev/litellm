@@ -2869,32 +2869,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account"
-      }
-    },
-    {
-      "model_name": "free/gemini-3.1-flash-lite",
-      "litellm_params": {
-        "model": "openai/gemini-3.1-flash-lite:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-3.1-flash-lite:free",
-        "route": "unorouter",
-        "canonical": "gemini-3.1-flash-lite",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
+        "free_limit": "500 requests a minute per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -3353,34 +3331,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/gemini-flash-lite",
-      "litellm_params": {
-        "model": "openai/gemini-flash-lite-latest:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-flash-lite-latest:free",
-        "route": "unorouter",
-        "canonical": "gemini-flash-lite",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -4133,10 +4083,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1 in flight",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "1 in flight"
+      }
+    },
+    {
+      "model_name": "free/glm-4.5-flash",
+      "litellm_params": {
+        "model": "openai/glm-4.5-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/glm-4.5-flash:free",
+        "route": "unorouter",
+        "canonical": "glm-4.5-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -9757,31 +9729,6 @@
     {
       "model_name": "free/qwen3.8-27b",
       "litellm_params": {
-        "model": "openai/qwen3.8-27b:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/qwen3.8-27b:free",
-        "route": "unorouter",
-        "canonical": "qwen3.8-27b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/qwen3.8-27b",
-      "litellm_params": {
         "model": "openai/qwen3-8-27b",
         "litellm_credential_name": "inferbase",
         "order": 10,
@@ -10331,6 +10278,81 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/subq-savant-1.4",
+      "litellm_params": {
+        "model": "openai/subquadratic/subq-savant-1.4",
+        "litellm_credential_name": "kilo",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/kilo/subquadratic/subq-savant-1.4",
+        "route": "kilo",
+        "canonical": "subq-savant-1.4",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "200 requests an hour per account"
+      }
+    },
+    {
+      "model_name": "free/subq-savant-1.4",
+      "litellm_params": {
+        "model": "vercel_ai_gateway/subquadratic/subq-savant-1.4",
+        "litellm_credential_name": "vercel",
+        "order": 7,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/vercel/subquadratic/subq-savant-1.4",
+        "route": "vercel",
+        "canonical": "subq-savant-1.4",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/subq-snap-1.3",
+      "litellm_params": {
+        "model": "vercel_ai_gateway/subquadratic/subq-snap-1.3",
+        "litellm_credential_name": "vercel",
+        "order": 7,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/vercel/subquadratic/subq-snap-1.3",
+        "route": "vercel",
+        "canonical": "subq-snap-1.3",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
