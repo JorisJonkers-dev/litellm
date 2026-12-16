@@ -286,6 +286,7 @@ router_settings:
     # CHANGELOG.md): the bare canonical names are no longer deployed (they let any `canonical` key reach a plan account
     # under a neutral name), so each answers as paid/<model> meanwhile. Claude stays bare behind `anthropic`, local is unchanged.
     "deepseek-v4.1-flash": "paid/deepseek-v4.1-flash"
+    "gemini-decision-2": "paid/gemini-decision-2"
     "glm-5": "paid/glm-5"
     "glm-5-latest-short": "paid/glm-5-latest-short"
     "glm-5.3": "paid/glm-5.3"
@@ -317,6 +318,7 @@ router_settings:
     "zai-glm-5-4": "paid/zai-glm-5-4"
   fallbacks:
     - {"auto/deepseek-v4.1-flash": ["paid/deepseek-v4.1-flash"]}
+    - {"auto/gemini-decision-2": ["paid/gemini-decision-2"]}
     - {"auto/glm-5": ["paid/glm-5"]}
     - {"auto/glm-5.3": ["paid/glm-5.3"]}
     - {"auto/glm-5.3-flash": ["paid/glm-5.3-flash"]}
@@ -326,7 +328,6 @@ router_settings:
     - {"auto/mistral-code-fim": ["paid/mistral-code-fim"]}
     - {"auto/mistral-large-4": ["paid/mistral-large-4"]}
     - {"auto/mistral-small": ["paid/mistral-small"]}
-    - {"auto/muse-ember-1.1": ["paid/muse-ember-1.1"]}
     - {"auto/qwen3.8-flash": ["paid/qwen3.8-flash"]}
     - {"auto/deepseek-flash": ["paid/deepseek-v4.1-flash"]}
     - {"auto/glm": ["paid/glm-5.3"]}
