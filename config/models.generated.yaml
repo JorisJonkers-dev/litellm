@@ -1446,6 +1446,34 @@
       }
     },
     {
+      "model_name": "free/bytedance-seed-2-0-code",
+      "litellm_params": {
+        "model": "openai/bytedance-seed-2-0-code",
+        "litellm_credential_name": "inferbase",
+        "order": 10,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/inferbase/bytedance-seed-2-0-code",
+        "route": "inferbase",
+        "canonical": "bytedance-seed-2-0-code",
+        "access_groups": [
+          "free"
+        ],
+        "max_input_tokens": 8192,
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/c4ai-aya-expanse-32b",
       "litellm_params": {
         "model": "cohere_chat/c4ai-aya-expanse-32b",
@@ -6346,6 +6374,34 @@
       }
     },
     {
+      "model_name": "free/llama-3.2-3b",
+      "litellm_params": {
+        "model": "openai/llama-3.2-3b:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/llama-3.2-3b:free",
+        "route": "unorouter",
+        "canonical": "llama-3.2-3b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/llama-3.3-70b",
       "litellm_params": {
         "model": "poe/llama-3.3-70b",
@@ -9612,6 +9668,31 @@
     {
       "model_name": "free/qwen3.8-27b",
       "litellm_params": {
+        "model": "openai/qwen3.8-27b:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/qwen3.8-27b:free",
+        "route": "unorouter",
+        "canonical": "qwen3.8-27b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/qwen3.8-27b",
+      "litellm_params": {
         "model": "openai/qwen3-8-27b",
         "litellm_credential_name": "inferbase",
         "order": 10,
@@ -9812,6 +9893,33 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/raven-1",
+      "litellm_params": {
+        "model": "vercel_ai_gateway/langchain/raven-1",
+        "litellm_credential_name": "vercel",
+        "order": 7,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/vercel/langchain/raven-1",
+        "route": "vercel",
+        "canonical": "raven-1",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
