@@ -684,37 +684,6 @@
     {
       "model_name": "auto/muse-ember-1.1",
       "litellm_params": {
-        "model": "openrouter/meta/muse-ember-1.1:free",
-        "litellm_credential_name": "openrouter",
-        "order": 5,
-        "weight": 1,
-        "extra_body": {
-          "provider": {
-            "data_collection": "allow",
-            "allow_fallbacks": false
-          }
-        },
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 20,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/openrouter/meta/muse-ember-1.1:free",
-        "route": "openrouter",
-        "canonical": "muse-ember-1.1",
-        "access_groups": [
-          "public-repo"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "auto/muse-ember-1.1",
-      "litellm_params": {
         "model": "openai/meta/muse-ember-1.1:free",
         "litellm_credential_name": "naga",
         "order": 6,
@@ -733,7 +702,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "100 requests a day per account"
+        "free_limit": "100 requests a day per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -2877,10 +2849,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/gemini-2.5-flash-lite",
+      "litellm_params": {
+        "model": "openai/gemini-2.5-flash-lite:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-2.5-flash-lite:free",
+        "route": "unorouter",
+        "canonical": "gemini-2.5-flash-lite",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -3573,10 +3567,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/gemini-robotics-er-2-preview",
+      "litellm_params": {
+        "model": "openai/gemini-robotics-er-2-preview:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-robotics-er-2-preview:free",
+        "route": "unorouter",
+        "canonical": "gemini-robotics-er-2-preview",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -6890,6 +6906,31 @@
     {
       "model_name": "free/mimo-v2.6-flash",
       "litellm_params": {
+        "model": "openai/mimo-v2.6-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/mimo-v2.6-flash:free",
+        "route": "unorouter",
+        "canonical": "mimo-v2.6-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/mimo-v2.6-flash",
+      "litellm_params": {
         "model": "neosantara/mimo-v2.6-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -7675,37 +7716,6 @@
     {
       "model_name": "free/muse-ember-1.1",
       "litellm_params": {
-        "model": "openrouter/meta/muse-ember-1.1:free",
-        "litellm_credential_name": "openrouter",
-        "order": 5,
-        "weight": 1,
-        "extra_body": {
-          "provider": {
-            "data_collection": "allow",
-            "allow_fallbacks": false
-          }
-        },
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 20,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/openrouter/meta/muse-ember-1.1:free",
-        "route": "openrouter",
-        "canonical": "muse-ember-1.1",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/muse-ember-1.1",
-      "litellm_params": {
         "model": "openai/meta/muse-ember-1.1:free",
         "litellm_credential_name": "naga",
         "order": 6,
@@ -7724,7 +7734,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "100 requests a day per account"
+        "free_limit": "100 requests a day per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
