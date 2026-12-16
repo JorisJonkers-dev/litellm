@@ -313,7 +313,6 @@ router_settings:
     "mistral-vibe-cli-fast": "paid/mistral-vibe-cli-fast"
     "mistral-vibe-cli-with-tools": "paid/mistral-vibe-cli-with-tools"
     "muse-ember-1.1": "paid/muse-ember-1.1"
-    "muse-spark-1.3": "paid/muse-spark-1.3"
     "qwen3.8-flash": "paid/qwen3.8-flash"
     "voxtral-small": "paid/voxtral-small"
     "zai-glm-5-4": "paid/zai-glm-5-4"
