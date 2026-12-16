@@ -262,6 +262,7 @@ router_settings:
     "free/glm-flash": "free/glm-5.3-flash"
     "free/mistral-large": "free/mistral-large-4"
     "free/codestral": "free/codestral-2508"
+    "free/gemini-flash": "free/gemini-3.8-flash"
     "free/gemini-pro": "free/gemini-3.1-pro"
     "paid/deepseek-flash": "paid/deepseek-v4.1-flash"
     "paid/glm": "paid/glm-5.4"
@@ -354,7 +355,6 @@ router_settings:
     - {"vibe/mistral-vibe-cli-fast": ["vibe-api/mistral-vibe-cli-fast"]}
     - {"vibe/mistral-vibe-cli-with-tools": ["vibe-api/mistral-vibe-cli-with-tools"]}
     - {"vibe/voxtral-small": ["vibe-api/voxtral-small"]}
-    - {"vibe/zai-glm-5-4": ["vibe-api/zai-glm-5-4"]}
     - {"vibe/deepseek-flash": ["vibe-api/deepseek-v4.1-flash"]}
     - {"vibe/glm": ["vibe-api/glm-5.3"]}
     - {"vibe/glm-flash": ["vibe-api/glm-5.3-flash"]}
