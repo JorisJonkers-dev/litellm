@@ -53,6 +53,31 @@
     {
       "model_name": "auto/deepseek-v4.1-flash",
       "litellm_params": {
+        "model": "openai/deepseek-v4.1-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/deepseek-v4.1-flash:free",
+        "route": "unorouter",
+        "canonical": "deepseek-v4.1-flash",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "auto/deepseek-v4.1-flash",
+      "litellm_params": {
         "model": "neosantara/deepseek-v4.1-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -2509,6 +2534,31 @@
     {
       "model_name": "free/deepseek-v4.1-flash",
       "litellm_params": {
+        "model": "openai/deepseek-v4.1-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/deepseek-v4.1-flash:free",
+        "route": "unorouter",
+        "canonical": "deepseek-v4.1-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/deepseek-v4.1-flash",
+      "litellm_params": {
         "model": "neosantara/deepseek-v4.1-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -2797,34 +2847,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/gemini-2.5-flash",
-      "litellm_params": {
-        "model": "openai/gemini-2.5-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-2.5-flash:free",
-        "route": "unorouter",
-        "canonical": "gemini-2.5-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
       }
     },
     {
@@ -4263,10 +4285,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1 in flight",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "1 in flight"
+      }
+    },
+    {
+      "model_name": "free/glm-4.5-flash",
+      "litellm_params": {
+        "model": "openai/glm-4.5-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/glm-4.5-flash:free",
+        "route": "unorouter",
+        "canonical": "glm-4.5-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -11803,6 +11847,182 @@
       }
     },
     {
+      "model_name": "paid/mistral-5-0-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-flash",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-0-flash",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-0-flash",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-0-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-flash",
+        "litellm_credential_name": "vibe-api",
+        "order": 3,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-0-flash",
+        "route": "vibe-api",
+        "canonical": "mistral-5-0-flash",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-0-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-nano",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-0-nano",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-0-nano",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-0-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-nano",
+        "litellm_credential_name": "vibe-api",
+        "order": 3,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-0-nano",
+        "route": "vibe-api",
+        "canonical": "mistral-5-0-nano",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-flash",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-flash",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-flash",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-flash",
+        "litellm_credential_name": "vibe-api",
+        "order": 3,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-flash",
+        "route": "vibe-api",
+        "canonical": "mistral-5-flash",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-nano",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-nano",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-nano",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "paid/mistral-5-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-nano",
+        "litellm_credential_name": "vibe-api",
+        "order": 3,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-nano",
+        "route": "vibe-api",
+        "canonical": "mistral-5-nano",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
       "model_name": "paid/mistral-code",
       "litellm_params": {
         "model": "mistral/mistral-code-latest",
@@ -12883,6 +13103,182 @@
         "id": "vibe-api:ministral-8b-2512",
         "route": "vibe-api",
         "canonical": "ministral-8b",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-0-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-flash",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-0-flash",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-0-flash",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-0-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-flash",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-0-flash",
+        "route": "vibe-api",
+        "canonical": "mistral-5-0-flash",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-0-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-nano",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-0-nano",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-0-nano",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-0-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-nano",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-0-nano",
+        "route": "vibe-api",
+        "canonical": "mistral-5-0-nano",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-flash",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-flash",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-flash",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-flash",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-flash",
+        "route": "vibe-api",
+        "canonical": "mistral-5-flash",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-nano",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:mistral-5-nano",
+        "route": "vibe-study-api",
+        "canonical": "mistral-5-nano",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api"
+      }
+    },
+    {
+      "model_name": "vibe-api/mistral-5-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-nano",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:mistral-5-nano",
+        "route": "vibe-api",
+        "canonical": "mistral-5-nano",
         "access_groups": [
           "vibe-api"
         ],
@@ -14541,6 +14937,182 @@
         "id": "vibe:ministral-8b-2512",
         "route": "vibe",
         "canonical": "ministral-8b",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-0-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-flash",
+        "litellm_credential_name": "vibe-study",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 127,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study:mistral-5-0-flash",
+        "route": "vibe-study",
+        "canonical": "mistral-5-0-flash",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe-study"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-0-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-flash",
+        "litellm_credential_name": "vibe",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 255,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe:mistral-5-0-flash",
+        "route": "vibe",
+        "canonical": "mistral-5-0-flash",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-0-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-nano",
+        "litellm_credential_name": "vibe-study",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 127,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study:mistral-5-0-nano",
+        "route": "vibe-study",
+        "canonical": "mistral-5-0-nano",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe-study"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-0-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-0-nano",
+        "litellm_credential_name": "vibe",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 255,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe:mistral-5-0-nano",
+        "route": "vibe",
+        "canonical": "mistral-5-0-nano",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-flash",
+        "litellm_credential_name": "vibe-study",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 127,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study:mistral-5-flash",
+        "route": "vibe-study",
+        "canonical": "mistral-5-flash",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe-study"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-flash",
+      "litellm_params": {
+        "model": "mistral/mistral-5-flash",
+        "litellm_credential_name": "vibe",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 255,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe:mistral-5-flash",
+        "route": "vibe",
+        "canonical": "mistral-5-flash",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-nano",
+        "litellm_credential_name": "vibe-study",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 127,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study:mistral-5-nano",
+        "route": "vibe-study",
+        "canonical": "mistral-5-nano",
+        "access_groups": [
+          "vibe-cli"
+        ],
+        "account": "vibe-study"
+      }
+    },
+    {
+      "model_name": "vibe/mistral-5-nano",
+      "litellm_params": {
+        "model": "mistral/mistral-5-nano",
+        "litellm_credential_name": "vibe",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 255,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe:mistral-5-nano",
+        "route": "vibe",
+        "canonical": "mistral-5-nano",
         "access_groups": [
           "vibe-cli"
         ],
