@@ -302,6 +302,10 @@ router_settings:
     "ministral-14b": "paid/ministral-14b"
     "ministral-3b": "paid/ministral-3b"
     "ministral-8b": "paid/ministral-8b"
+    "mistral-5-0-flash": "paid/mistral-5-0-flash"
+    "mistral-5-0-nano": "paid/mistral-5-0-nano"
+    "mistral-5-flash": "paid/mistral-5-flash"
+    "mistral-5-nano": "paid/mistral-5-nano"
     "mistral-code": "paid/mistral-code"
     "mistral-code-fim": "paid/mistral-code-fim"
     "mistral-large-4": "paid/mistral-large-4"
@@ -343,6 +347,10 @@ router_settings:
     - {"vibe/ministral-14b": ["vibe-api/ministral-14b"]}
     - {"vibe/ministral-3b": ["vibe-api/ministral-3b"]}
     - {"vibe/ministral-8b": ["vibe-api/ministral-8b"]}
+    - {"vibe/mistral-5-0-flash": ["vibe-api/mistral-5-0-flash"]}
+    - {"vibe/mistral-5-0-nano": ["vibe-api/mistral-5-0-nano"]}
+    - {"vibe/mistral-5-flash": ["vibe-api/mistral-5-flash"]}
+    - {"vibe/mistral-5-nano": ["vibe-api/mistral-5-nano"]}
     - {"vibe/mistral-code": ["vibe-api/mistral-code"]}
     - {"vibe/mistral-code-fim": ["vibe-api/mistral-code-fim"]}
     - {"vibe/mistral-large-4": ["vibe-api/mistral-large-4"]}
