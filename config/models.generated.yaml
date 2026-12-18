@@ -203,30 +203,6 @@
     {
       "model_name": "auto/glm-5.3",
       "litellm_params": {
-        "model": "openai/z-ai/glm-5.3:free",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/z-ai/glm-5.3:free",
-        "route": "kilo",
-        "canonical": "glm-5.3",
-        "access_groups": [
-          "public-repo"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
-      }
-    },
-    {
-      "model_name": "auto/glm-5.3",
-      "litellm_params": {
         "model": "openrouter/z-ai/glm-5.3:free",
         "litellm_credential_name": "openrouter",
         "order": 5,
@@ -4220,30 +4196,6 @@
     {
       "model_name": "free/glm",
       "litellm_params": {
-        "model": "openai/~z-ai/glm-latest:free",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/~z-ai/glm-latest:free",
-        "route": "kilo",
-        "canonical": "glm",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
-      }
-    },
-    {
-      "model_name": "free/glm",
-      "litellm_params": {
         "model": "openrouter/~z-ai/glm-latest:free",
         "litellm_credential_name": "openrouter",
         "order": 5,
@@ -4269,7 +4221,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model"
+        "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -4643,30 +4598,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/glm-5.3",
-      "litellm_params": {
-        "model": "openai/z-ai/glm-5.3:free",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/z-ai/glm-5.3:free",
-        "route": "kilo",
-        "canonical": "glm-5.3",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
       }
     },
     {
@@ -6064,10 +5995,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/grok-4.7",
+      "litellm_params": {
+        "model": "openai/grok-4.7:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/grok-4.7:free",
+        "route": "unorouter",
+        "canonical": "grok-4.7",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -10814,30 +10767,6 @@
     {
       "model_name": "free/toolcall-fast",
       "litellm_params": {
-        "model": "openai/scaledown/toolcall-fast:free",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/scaledown/toolcall-fast:free",
-        "route": "kilo",
-        "canonical": "toolcall-fast",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
-      }
-    },
-    {
-      "model_name": "free/toolcall-fast",
-      "litellm_params": {
         "model": "openrouter/scaledown/toolcall-fast:free",
         "litellm_credential_name": "openrouter",
         "order": 5,
@@ -10863,7 +10792,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model"
+        "free_limit": "1,000 requests a day per account (50 under 10 credits bought); 20 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
