@@ -1350,54 +1350,6 @@
       }
     },
     {
-      "model_name": "free/arrow-2.5",
-      "litellm_params": {
-        "model": "openai/quiverai/arrow-2.5",
-        "litellm_credential_name": "kilo",
-        "order": 3,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/kilo/quiverai/arrow-2.5",
-        "route": "kilo",
-        "canonical": "arrow-2.5",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "200 requests an hour per account"
-      }
-    },
-    {
-      "model_name": "free/arrow-2.5",
-      "litellm_params": {
-        "model": "vercel_ai_gateway/quiverai/arrow-2.5",
-        "litellm_credential_name": "vercel",
-        "order": 7,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/vercel/quiverai/arrow-2.5",
-        "route": "vercel",
-        "canonical": "arrow-2.5",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
       "model_name": "free/beam-contributor",
       "litellm_params": {
         "model": "openai/beam-contributor",
@@ -3314,6 +3266,33 @@
       }
     },
     {
+      "model_name": "free/gemini-4-helium",
+      "litellm_params": {
+        "model": "gemini/gemini-4-helium",
+        "litellm_credential_name": "google",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/google/gemini-4-helium",
+        "route": "google",
+        "canonical": "gemini-4-helium",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/gemini-4-hydrogen",
       "litellm_params": {
         "model": "gemini/gemini-4-hydrogen",
@@ -3465,6 +3444,33 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "free/gemini-helium",
+      "litellm_params": {
+        "model": "gemini/gemini-helium",
+        "litellm_credential_name": "google",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/google/gemini-helium",
+        "route": "google",
+        "canonical": "gemini-helium",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
