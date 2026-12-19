@@ -1296,32 +1296,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "30 requests a minute per model; 1,000 requests a day per model; 8,000 tokens a minute per model; 200,000 tokens a day per model"
-      }
-    },
-    {
-      "model_name": "free/allam-2-7b",
-      "litellm_params": {
-        "model": "openai/allam-2-7b:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/allam-2-7b:free",
-        "route": "unorouter",
-        "canonical": "allam-2-7b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
+        "free_limit": "30 requests a minute per model; 1,000 requests a day per model; 8,000 tokens a minute per model; 200,000 tokens a day per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -10021,6 +9999,34 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/qwen3.8-flash-next",
+      "litellm_params": {
+        "model": "openai/qwen3.8-flash-next:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/qwen3.8-flash-next:free",
+        "route": "unorouter",
+        "canonical": "qwen3.8-flash-next",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
