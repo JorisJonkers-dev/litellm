@@ -4172,10 +4172,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1 in flight",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "1 in flight"
+      }
+    },
+    {
+      "model_name": "free/glm-4.5-flash",
+      "litellm_params": {
+        "model": "openai/glm-4.5-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/glm-4.5-flash:free",
+        "route": "unorouter",
+        "canonical": "glm-4.5-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -6015,31 +6037,6 @@
       }
     },
     {
-      "model_name": "free/intellect-4",
-      "litellm_params": {
-        "model": "openai/intellect-4:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/intellect-4:free",
-        "route": "unorouter",
-        "canonical": "intellect-4",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
       "model_name": "free/ising-calibration-1.5-31b",
       "litellm_params": {
         "model": "nvidia_nim/nvidia/ising-calibration-1.5-31b",
@@ -6731,6 +6728,31 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/mimo-v2.6-flash",
+      "litellm_params": {
+        "model": "openai/mimo-v2.6-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/mimo-v2.6-flash:free",
+        "route": "unorouter",
+        "canonical": "mimo-v2.6-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
