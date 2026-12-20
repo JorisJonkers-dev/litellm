@@ -261,7 +261,6 @@ router_settings:
     "free/deepseek-pro": "free/deepseek-v4-pro"
     "free/glm-flash": "free/glm-5.3-flash"
     "free/mistral-large": "free/mistral-large-4"
-    "free/codestral": "free/codestral-2508"
     "free/gemini-flash": "free/gemini-3.8-flash"
     "free/gemini-pro": "free/gemini-3.1-pro"
     "paid/deepseek-flash": "paid/deepseek-v4.1-flash"
@@ -333,8 +332,6 @@ router_settings:
     - {"auto/minimax-m3.1-flash": ["paid/minimax-m3.1-flash"]}
     - {"auto/mistral-5-flash": ["paid/mistral-5-flash"]}
     - {"auto/mistral-5-nano": ["paid/mistral-5-nano"]}
-    - {"auto/mistral-code": ["paid/mistral-code"]}
-    - {"auto/mistral-code-fim": ["paid/mistral-code-fim"]}
     - {"auto/mistral-large-4": ["paid/mistral-large-4"]}
     - {"auto/mistral-small": ["paid/mistral-small"]}
     - {"auto/qwen3.8-flash": ["paid/qwen3.8-flash"]}
