@@ -295,6 +295,7 @@ router_settings:
     "glm-5.4": "paid/glm-5.4"
     "hy4-flash": "paid/hy4-flash"
     "jev-1.16.0": "paid/jev-1.16.0"
+    "kimi-k3.1-pro": "paid/kimi-k3.1-pro"
     "longcat-2.5": "paid/longcat-2.5"
     "magistral-medium": "paid/magistral-medium"
     "magistral-small": "paid/magistral-small"
@@ -328,6 +329,7 @@ router_settings:
     - {"auto/glm-5.3": ["paid/glm-5.3"]}
     - {"auto/glm-5.3-flash": ["paid/glm-5.3-flash"]}
     - {"auto/hy4-flash": ["paid/hy4-flash"]}
+    - {"auto/kimi-k3.1-pro": ["paid/kimi-k3.1-pro"]}
     - {"auto/minimax-m3.1-flash": ["paid/minimax-m3.1-flash"]}
     - {"auto/mistral-5-flash": ["paid/mistral-5-flash"]}
     - {"auto/mistral-5-nano": ["paid/mistral-5-nano"]}

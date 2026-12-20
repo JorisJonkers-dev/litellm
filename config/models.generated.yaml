@@ -453,6 +453,54 @@
       }
     },
     {
+      "model_name": "auto/kimi-k3.1-pro",
+      "litellm_params": {
+        "model": "nvidia_nim/moonshotai/kimi-k3.1-pro",
+        "litellm_credential_name": "nvidia",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/nvidia/moonshotai/kimi-k3.1-pro",
+        "route": "nvidia",
+        "canonical": "kimi-k3.1-pro",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "40 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "auto/kimi-k3.1-pro",
+      "litellm_params": {
+        "model": "poe/kimi-k3.1-pro",
+        "litellm_credential_name": "poe",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/poe/kimi-k3.1-pro",
+        "route": "poe",
+        "canonical": "kimi-k3.1-pro",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
       "model_name": "auto/minimax-m3.1-flash",
       "litellm_params": {
         "model": "nvidia_nim/minimaxai/minimax-m3.1-flash",
@@ -1271,10 +1319,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "30 requests a minute per model; 1,000 requests a day per model; 8,000 tokens a minute per model; 200,000 tokens a day per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "30 requests a minute per model; 1,000 requests a day per model; 8,000 tokens a minute per model; 200,000 tokens a day per model"
+      }
+    },
+    {
+      "model_name": "free/allam-2-7b",
+      "litellm_params": {
+        "model": "openai/allam-2-7b:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/allam-2-7b:free",
+        "route": "unorouter",
+        "canonical": "allam-2-7b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -2862,10 +2932,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/gemini-3.1-flash-lite",
+      "litellm_params": {
+        "model": "openai/gemini-3.1-flash-lite:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-3.1-flash-lite:free",
+        "route": "unorouter",
+        "canonical": "gemini-3.1-flash-lite",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -3248,10 +3340,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "free tier, limits not published (learned from the provider's answers)"
+      }
+    },
+    {
+      "model_name": "free/gemini-4-helium",
+      "litellm_params": {
+        "model": "openai/gemini-4-helium:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-4-helium:free",
+        "route": "unorouter",
+        "canonical": "gemini-4-helium",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -11090,6 +11204,34 @@
       }
     },
     {
+      "model_name": "opencode-go/kimi-k3.1-pro",
+      "litellm_params": {
+        "model": "opencode_go/kimi-k3.1-pro-fast",
+        "litellm_credential_name": "opencode-go",
+        "extra_headers": {
+          "x-opencode-session": "litellm-proxy"
+        },
+        "order": 1,
+        "weight": 1,
+        "max_budget": 40,
+        "budget_duration": "30d",
+        "cooldown_time": 900,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "opencode-go:kimi-k3.1-pro-fast",
+        "route": "opencode-go",
+        "canonical": "kimi-k3.1-pro",
+        "access_groups": [
+          "opencode-go"
+        ],
+        "account": "opencode-go",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "opencode-go/longcat-2.5",
       "litellm_params": {
         "model": "opencode_go/longcat-2.5",
@@ -11627,6 +11769,34 @@
         "id": "opencode-go:jev-1.16",
         "route": "opencode-go",
         "canonical": "jev-1.16.0",
+        "access_groups": [
+          "paid"
+        ],
+        "account": "opencode-go",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "paid/kimi-k3.1-pro",
+      "litellm_params": {
+        "model": "opencode_go/kimi-k3.1-pro-fast",
+        "litellm_credential_name": "opencode-go",
+        "extra_headers": {
+          "x-opencode-session": "litellm-proxy"
+        },
+        "order": 1,
+        "weight": 1,
+        "max_budget": 40,
+        "budget_duration": "30d",
+        "cooldown_time": 900,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "opencode-go:kimi-k3.1-pro-fast",
+        "route": "opencode-go",
+        "canonical": "kimi-k3.1-pro",
         "access_groups": [
           "paid"
         ],
