@@ -1376,6 +1376,30 @@
     {
       "model_name": "free/beam-contributor",
       "litellm_params": {
+        "model": "openai/reflection/beam-contributor",
+        "litellm_credential_name": "kilo",
+        "order": 3,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/kilo/reflection/beam-contributor",
+        "route": "kilo",
+        "canonical": "beam-contributor",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "200 requests an hour per account"
+      }
+    },
+    {
+      "model_name": "free/beam-contributor",
+      "litellm_params": {
         "model": "openai/beam-contributor",
         "litellm_credential_name": "bazaarlink",
         "order": 6,
@@ -2778,34 +2802,6 @@
       }
     },
     {
-      "model_name": "free/gemini-2.5-flash",
-      "litellm_params": {
-        "model": "openai/gemini-2.5-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-2.5-flash:free",
-        "route": "unorouter",
-        "canonical": "gemini-2.5-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/gemini-2.5-flash-lite",
       "litellm_params": {
         "model": "gemini/gemini-2.5-flash-lite",
@@ -4148,31 +4144,6 @@
     {
       "model_name": "free/gemma-4-31b-it",
       "litellm_params": {
-        "model": "openai/gemma-4-31b:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemma-4-31b:free",
-        "route": "unorouter",
-        "canonical": "gemma-4-31b-it",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/gemma-4-31b-it",
-      "litellm_params": {
         "model": "openai/google/gemma-4-31b-it",
         "litellm_credential_name": "requesty",
         "order": 6,
@@ -4350,32 +4321,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1 in flight"
-      }
-    },
-    {
-      "model_name": "free/glm-4.5-flash",
-      "litellm_params": {
-        "model": "openai/glm-4.5-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/glm-4.5-flash:free",
-        "route": "unorouter",
-        "canonical": "glm-4.5-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
+        "free_limit": "1 in flight",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -14034,6 +13983,52 @@
       }
     },
     {
+      "model_name": "vibe-api/voxtral-mini-transcribe-3-1",
+      "litellm_params": {
+        "model": "mistral/voxtral-mini-transcribe-3-1",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:voxtral-mini-transcribe-3-1",
+        "route": "vibe-study-api",
+        "canonical": "voxtral-mini-transcribe-3-1",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api",
+        "mode": "audio_transcription"
+      }
+    },
+    {
+      "model_name": "vibe-api/voxtral-mini-transcribe-3-1",
+      "litellm_params": {
+        "model": "mistral/voxtral-mini-transcribe-3-1",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:voxtral-mini-transcribe-3-1",
+        "route": "vibe-api",
+        "canonical": "voxtral-mini-transcribe-3-1",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api",
+        "mode": "audio_transcription"
+      }
+    },
+    {
       "model_name": "vibe-api/voxtral-mini-transcribe-realtime",
       "litellm_params": {
         "model": "mistral/voxtral-mini-transcribe-realtime-2602",
@@ -14172,6 +14167,52 @@
       }
     },
     {
+      "model_name": "vibe-api/voxtral-mini-transcribe-realtime-3-1",
+      "litellm_params": {
+        "model": "mistral/voxtral-mini-transcribe-realtime-3-1",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:voxtral-mini-transcribe-realtime-3-1",
+        "route": "vibe-study-api",
+        "canonical": "voxtral-mini-transcribe-realtime-3-1",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api",
+        "mode": "audio_transcription"
+      }
+    },
+    {
+      "model_name": "vibe-api/voxtral-mini-transcribe-realtime-3-1",
+      "litellm_params": {
+        "model": "mistral/voxtral-mini-transcribe-realtime-3-1",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:voxtral-mini-transcribe-realtime-3-1",
+        "route": "vibe-api",
+        "canonical": "voxtral-mini-transcribe-realtime-3-1",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api",
+        "mode": "audio_transcription"
+      }
+    },
+    {
       "model_name": "vibe-api/voxtral-small",
       "litellm_params": {
         "model": "mistral/voxtral-small-2507",
@@ -14300,6 +14341,52 @@
         "id": "vibe-api:voxtral-small-transcribe-3-0",
         "route": "vibe-api",
         "canonical": "voxtral-small-transcribe-3-0",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-api",
+        "mode": "audio_transcription"
+      }
+    },
+    {
+      "model_name": "vibe-api/voxtral-small-transcribe-3-1",
+      "litellm_params": {
+        "model": "mistral/voxtral-small-transcribe-3-1",
+        "litellm_credential_name": "vibe-study-api",
+        "order": 1,
+        "weight": 1,
+        "max_budget": 12.7,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-study-api:voxtral-small-transcribe-3-1",
+        "route": "vibe-study-api",
+        "canonical": "voxtral-small-transcribe-3-1",
+        "access_groups": [
+          "vibe-api"
+        ],
+        "account": "vibe-study-api",
+        "mode": "audio_transcription"
+      }
+    },
+    {
+      "model_name": "vibe-api/voxtral-small-transcribe-3-1",
+      "litellm_params": {
+        "model": "mistral/voxtral-small-transcribe-3-1",
+        "litellm_credential_name": "vibe-api",
+        "order": 2,
+        "weight": 1,
+        "max_budget": 25.5,
+        "budget_duration": "1mo",
+        "cooldown_time": 3600,
+        "stream_timeout": 30
+      },
+      "model_info": {
+        "id": "vibe-api:voxtral-small-transcribe-3-1",
+        "route": "vibe-api",
+        "canonical": "voxtral-small-transcribe-3-1",
         "access_groups": [
           "vibe-api"
         ],
