@@ -320,6 +320,8 @@ router_settings:
     "mistral-vibe-cli-with-tools": "paid/mistral-vibe-cli-with-tools"
     "muse-ember-1.1": "paid/muse-ember-1.1"
     "qwen3.8-flash": "paid/qwen3.8-flash"
+    "subq-savant-1.4": "paid/subq-savant-1.4"
+    "subq-savant-1.5": "paid/subq-savant-1.5"
     "voxtral-small": "paid/voxtral-small"
     "zai-glm-5-4": "paid/zai-glm-5-4"
   fallbacks:
