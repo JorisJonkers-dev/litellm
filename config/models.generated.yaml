@@ -8980,6 +8980,30 @@
       }
     },
     {
+      "model_name": "free/particle-1",
+      "litellm_params": {
+        "model": "openai/particle-ai/particle-1:free",
+        "litellm_credential_name": "naga",
+        "order": 6,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/naga/particle-ai/particle-1:free",
+        "route": "naga",
+        "canonical": "particle-1",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "100 requests a day per account"
+      }
+    },
+    {
       "model_name": "free/phonellm-mini-alpha-2",
       "litellm_params": {
         "model": "cloudflare/@cf/daily-co/phonellm-mini-alpha-2",
