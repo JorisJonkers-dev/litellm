@@ -348,7 +348,6 @@ router_settings:
     - {"vibe/glm-5.3": ["vibe-api/glm-5.3"]}
     - {"vibe/glm-5.3-flash": ["vibe-api/glm-5.3-flash"]}
     - {"vibe/magistral-medium": ["vibe-api/magistral-medium"]}
-    - {"vibe/magistral-small": ["vibe-api/magistral-small"]}
     - {"vibe/ministral-14b": ["vibe-api/ministral-14b"]}
     - {"vibe/ministral-3b": ["vibe-api/ministral-3b"]}
     - {"vibe/ministral-8b": ["vibe-api/ministral-8b"]}
@@ -363,8 +362,6 @@ router_settings:
     - {"vibe/mistral-medium": ["vibe-api/mistral-medium"]}
     - {"vibe/mistral-medium-3": ["vibe-api/mistral-medium-3"]}
     - {"vibe/mistral-medium-3.5": ["vibe-api/mistral-medium-3.5"]}
-    - {"vibe/mistral-small": ["vibe-api/mistral-small"]}
-    - {"vibe/mistral-vibe-cli-fast": ["vibe-api/mistral-vibe-cli-fast"]}
     - {"vibe/mistral-vibe-cli-with-tools": ["vibe-api/mistral-vibe-cli-with-tools"]}
     - {"vibe/voxtral-small": ["vibe-api/voxtral-small"]}
     - {"vibe/deepseek-flash": ["vibe-api/deepseek-v4.1-flash"]}
