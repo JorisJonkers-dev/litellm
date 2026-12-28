@@ -1786,31 +1786,6 @@
     {
       "model_name": "free/command-a-plus-05-2026",
       "litellm_params": {
-        "model": "openai/command-a-plus-05-2026:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/command-a-plus-05-2026:free",
-        "route": "unorouter",
-        "canonical": "command-a-plus-05-2026",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/command-a-plus-05-2026",
-      "litellm_params": {
         "model": "cohere_chat/command-a-plus-05-2026",
         "litellm_credential_name": "cohere",
         "order": 9,
@@ -1830,7 +1805,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "1,000 requests a month per account; 20 requests a minute per model"
+        "free_limit": "1,000 requests a month per account; 20 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -2894,32 +2872,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account"
-      }
-    },
-    {
-      "model_name": "free/gemini-3.1-flash-lite",
-      "litellm_params": {
-        "model": "openai/gemini-3.1-flash-lite:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-3.1-flash-lite:free",
-        "route": "unorouter",
-        "canonical": "gemini-3.1-flash-lite",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
+        "free_limit": "500 requests a minute per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -9618,31 +9574,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/qwen3.8-27b",
-      "litellm_params": {
-        "model": "openai/qwen3.8-27b:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/qwen3.8-27b:free",
-        "route": "unorouter",
-        "canonical": "qwen3.8-27b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
       }
     },
     {
