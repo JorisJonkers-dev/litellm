@@ -1,14 +1,15 @@
 # LiteLLM with the estate's model routes built in, so no deployment mounts configuration, and
 # the catalogue sync (catalog/sync.py), which the scheduled catalog Process runs from this
-# same image. Digest of v1.109.1 read from ghcr.io on 2026-11-17; Renovate bumps tag and digest.
+# same image. Digest of 1.114.2 read from ghcr.io on 2026-12-29; Renovate bumps tag and digest.
 # 1.109 is the first line with LiteLLM's own opencode_go provider (BerriAI/litellm#48140), which
 # config.yaml's OpenCode Go route needs: 1.108.x does not have it.
 # The tag names the LiteLLM version, and the shared image build stamps it as the image's
 # org.opencontainers.image.version label, which the images lock records. A floating tag such as
 # main-stable names no version, so the lock refuses the image.
-# The non-root variant of the LiteLLM release: its app and migration paths are owned by its user
-# (nobody), and HOME is /app.
-FROM ghcr.io/berriai/litellm-non_root:1.110.4@sha256:c626bac46847bc539118c252a63c430728088e1cd0707ca39ff4ed5f7868057a
+# LiteLLM ships one image since 1.111 (BerriAI/litellm#43332), and litellm-non_root ends at 1.110.4. The one image runs
+# as its own user (65532), which owns its app and migration paths, and HOME is /app.
+# Not 1.110.x: it loads prometheus_client before it sets PROMETHEUS_MULTIPROC_DIR, so the metrics port stays empty.
+FROM ghcr.io/berriai/litellm:1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
 
 COPY config/config.yaml /app/config.yaml
 # The config's `include` resolves next to it, so the generated deployments land in /app too.
@@ -23,9 +24,9 @@ COPY config/account_budget.py /app/account_budget.py
 COPY config/free_limits.py /app/free_limits.py
 COPY catalog/sync.py catalog/overview.py catalog/routing.json /app/catalog/
 
-# Numeric, so the images lock can record the uid and gid (nobody). The process's writablePaths
+# Numeric, so the images lock can record the uid and gid. The process's writablePaths
 # (/tmp and /app/.cache, which is HOME's cache) are the only places it writes at runtime.
-USER 65534:65534
+USER 65532:65532
 
 # Metrics are served by their own process on 4001 (no virtual-key auth, so the Service for it
 # is reachable only by the monitoring stack, which the scrape declaration admits).
