@@ -1213,6 +1213,34 @@
       }
     },
     {
+      "model_name": "free/agents-a1",
+      "litellm_params": {
+        "model": "openai/agents-a1:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/agents-a1:free",
+        "route": "unorouter",
+        "canonical": "agents-a1",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/agnes-2.5-flash",
       "litellm_params": {
         "model": "neosantara/agnes-2.5-flash",
@@ -2363,6 +2391,31 @@
     {
       "model_name": "free/deepseek-v4-flash-0731",
       "litellm_params": {
+        "model": "openai/deepseek-v4-flash-0731:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/deepseek-v4-flash-0731:free",
+        "route": "unorouter",
+        "canonical": "deepseek-v4-flash-0731",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/deepseek-v4-flash-0731",
+      "litellm_params": {
         "model": "neosantara/deepseek-v4-flash-0731-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -2825,6 +2878,34 @@
       }
     },
     {
+      "model_name": "free/gemini-2.5-flash",
+      "litellm_params": {
+        "model": "openai/gemini-2.5-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-2.5-flash:free",
+        "route": "unorouter",
+        "canonical": "gemini-2.5-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/gemini-2.5-flash-lite",
       "litellm_params": {
         "model": "gemini/gemini-2.5-flash-lite",
@@ -2947,10 +3028,32 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/gemini-3.1-flash-lite",
+      "litellm_params": {
+        "model": "openai/gemini-3.1-flash-lite:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemini-3.1-flash-lite:free",
+        "route": "unorouter",
+        "canonical": "gemini-3.1-flash-lite",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -3934,6 +4037,31 @@
       "model_name": "free/gemma-4-26b-a4b-it-moonlight",
       "litellm_params": {
         "model": "openai/gemma-4-26b-a4b-it-moonlight:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/gemma-4-26b-a4b-it-moonlight:free",
+        "route": "unorouter",
+        "canonical": "gemma-4-26b-a4b-it-moonlight",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/gemma-4-26b-a4b-it-moonlight",
+      "litellm_params": {
+        "model": "openai/gemma-4-26b-a4b-it-moonlight:free",
         "litellm_credential_name": "routeway",
         "order": 6,
         "weight": 1,
@@ -3951,10 +4079,7 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "200 requests a day per account; 1 in flight",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
+        "free_limit": "200 requests a day per account; 1 in flight"
       }
     },
     {
@@ -6627,6 +6752,34 @@
       }
     },
     {
+      "model_name": "free/manta-mini-1.0",
+      "litellm_params": {
+        "model": "openai/manta-mini-1.0:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/manta-mini-1.0:free",
+        "route": "unorouter",
+        "canonical": "manta-mini-1.0",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/meta-llama-3-1-8b-instruct",
       "litellm_params": {
         "model": "openai/meta-llama-3-1-8b-instruct",
@@ -6889,6 +7042,34 @@
       }
     },
     {
+      "model_name": "free/minimax-m2",
+      "litellm_params": {
+        "model": "openai/minimax-m2:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/minimax-m2:free",
+        "route": "unorouter",
+        "canonical": "minimax-m2",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/minimax-m2.1",
       "litellm_params": {
         "model": "poe/minimax-m2.1",
@@ -6961,6 +7142,31 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/minimax-m2.5",
+      "litellm_params": {
+        "model": "openai/minimax-m2.5:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/minimax-m2.5:free",
+        "route": "unorouter",
+        "canonical": "minimax-m2.5",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
@@ -7057,6 +7263,31 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account"
+      }
+    },
+    {
+      "model_name": "free/minimax-m3",
+      "litellm_params": {
+        "model": "openai/minimax-m3:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/minimax-m3:free",
+        "route": "unorouter",
+        "canonical": "minimax-m3",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
       }
     },
     {
