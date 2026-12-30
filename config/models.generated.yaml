@@ -53,6 +53,31 @@
     {
       "model_name": "auto/deepseek-v4.1-flash",
       "litellm_params": {
+        "model": "openai/deepseek-v4.1-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/deepseek-v4.1-flash:free",
+        "route": "unorouter",
+        "canonical": "deepseek-v4.1-flash",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "auto/deepseek-v4.1-flash",
+      "litellm_params": {
         "model": "neosantara/deepseek-v4.1-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -1323,34 +1348,6 @@
       }
     },
     {
-      "model_name": "free/apertus-v1.5-8b",
-      "litellm_params": {
-        "model": "cloudflare/@cf/swiss-ai/apertus-v1.5-8b",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/swiss-ai/apertus-v1.5-8b",
-        "route": "cloudflare",
-        "canonical": "apertus-v1.5-8b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/aqa",
       "litellm_params": {
         "model": "gemini/aqa",
@@ -1528,174 +1525,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1,000 requests a month per account; 20 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/clairic",
-      "litellm_params": {
-        "model": "cloudflare/@cf/cloudflare/clairic",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/cloudflare/clairic",
-        "route": "cloudflare",
-        "canonical": "clairic",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/clairic-flash",
-      "litellm_params": {
-        "model": "cloudflare/@cf/cloudflare/clairic-flash",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/cloudflare/clairic-flash",
-        "route": "cloudflare",
-        "canonical": "clairic-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/clef",
-      "litellm_params": {
-        "model": "cloudflare/@cf/cloudflare/clef",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/cloudflare/clef",
-        "route": "cloudflare",
-        "canonical": "clef",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/clef-2",
-      "litellm_params": {
-        "model": "cloudflare/@cf/cloudflare/clef-2",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/cloudflare/clef-2",
-        "route": "cloudflare",
-        "canonical": "clef-2",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/clef-flash",
-      "litellm_params": {
-        "model": "cloudflare/@cf/cloudflare/clef-flash",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/cloudflare/clef-flash",
-        "route": "cloudflare",
-        "canonical": "clef-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/clef-omni",
-      "litellm_params": {
-        "model": "cloudflare/@cf/cloudflare/clef-omni",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/cloudflare/clef-omni",
-        "route": "cloudflare",
-        "canonical": "clef-omni",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -2533,6 +2362,31 @@
     {
       "model_name": "free/deepseek-v4.1-flash",
       "litellm_params": {
+        "model": "openai/deepseek-v4.1-flash:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/deepseek-v4.1-flash:free",
+        "route": "unorouter",
+        "canonical": "deepseek-v4.1-flash",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/deepseek-v4.1-flash",
+      "litellm_params": {
         "model": "neosantara/deepseek-v4.1-flash-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -2580,34 +2434,6 @@
       }
     },
     {
-      "model_name": "free/deepseek-v4.1-flash-1214",
-      "litellm_params": {
-        "model": "cloudflare/@cf/deepseek-ai/deepseek-v4.1-flash-1214",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/deepseek-ai/deepseek-v4.1-flash-1214",
-        "route": "cloudflare",
-        "canonical": "deepseek-v4.1-flash-1214",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/ernie-5.5-flash-preview",
       "litellm_params": {
         "model": "neosantara/ernie-5.5-flash-preview-free",
@@ -2629,34 +2455,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/eurollm-9b-it",
-      "litellm_params": {
-        "model": "cloudflare/@cf/utter-project/eurollm-9b-it",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/utter-project/eurollm-9b-it",
-        "route": "cloudflare",
-        "canonical": "eurollm-9b-it",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -2775,31 +2573,6 @@
     {
       "model_name": "free/flint-v1.1",
       "litellm_params": {
-        "model": "openai/flint-v1.1:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/flint-v1.1:free",
-        "route": "unorouter",
-        "canonical": "flint-v1.1",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/flint-v1.1",
-      "litellm_params": {
         "model": "vercel_ai_gateway/recursive/flint-v1.1",
         "litellm_credential_name": "vercel",
         "order": 7,
@@ -2819,34 +2592,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/gemini-2.5-flash",
-      "litellm_params": {
-        "model": "openai/gemini-2.5-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-2.5-flash:free",
-        "route": "unorouter",
-        "canonical": "gemini-2.5-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
       }
     },
     {
@@ -2972,32 +2717,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "500 requests a minute per account"
-      }
-    },
-    {
-      "model_name": "free/gemini-3.1-flash-lite",
-      "litellm_params": {
-        "model": "openai/gemini-3.1-flash-lite:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/gemini-3.1-flash-lite:free",
-        "route": "unorouter",
-        "canonical": "gemini-3.1-flash-lite",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
+        "free_limit": "500 requests a minute per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -3706,31 +3429,6 @@
     {
       "model_name": "free/gemma-4-26b-a4b-it",
       "litellm_params": {
-        "model": "cloudflare/@cf/google/gemma-4-26b-a4b-it",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/google/gemma-4-26b-a4b-it",
-        "route": "cloudflare",
-        "canonical": "gemma-4-26b-a4b-it",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/gemma-4-26b-a4b-it",
-      "litellm_params": {
         "model": "gemini/gemma-4-26b-a4b-it",
         "litellm_credential_name": "google",
         "order": 3,
@@ -4260,31 +3958,6 @@
     {
       "model_name": "free/gemma-sea-lion-v4-27b-it",
       "litellm_params": {
-        "model": "cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it",
-        "route": "cloudflare",
-        "canonical": "gemma-sea-lion-v4-27b-it",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/gemma-sea-lion-v4-27b-it",
-      "litellm_params": {
         "model": "openai/aisingapore/Gemma-SEA-LION-v4-27B-IT",
         "litellm_credential_name": "sealion",
         "order": 3,
@@ -4303,7 +3976,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "10 requests a minute per account"
+        "free_limit": "10 requests a minute per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
@@ -4469,31 +4145,6 @@
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
-      }
-    },
-    {
-      "model_name": "free/glm-4.7-flash",
-      "litellm_params": {
-        "model": "cloudflare/@cf/zai-org/glm-4.7-flash",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/zai-org/glm-4.7-flash",
-        "route": "cloudflare",
-        "canonical": "glm-4.7-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model"
       }
     },
     {
@@ -5704,31 +5355,6 @@
     {
       "model_name": "free/gpt-oss-120b",
       "litellm_params": {
-        "model": "cloudflare/@cf/openai/gpt-oss-120b",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/openai/gpt-oss-120b",
-        "route": "cloudflare",
-        "canonical": "gpt-oss-120b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/gpt-oss-120b",
-      "litellm_params": {
         "model": "openai/gpt-oss-120b:free",
         "litellm_credential_name": "electronhub",
         "order": 4,
@@ -5858,31 +5484,6 @@
     {
       "model_name": "free/gpt-oss-20b",
       "litellm_params": {
-        "model": "cloudflare/@cf/openai/gpt-oss-20b",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/openai/gpt-oss-20b",
-        "route": "cloudflare",
-        "canonical": "gpt-oss-20b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/gpt-oss-20b",
-      "litellm_params": {
         "model": "openai/gpt-oss-20b:free",
         "litellm_credential_name": "electronhub",
         "order": 4,
@@ -5951,34 +5552,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/granite-4.0-h-micro",
-      "litellm_params": {
-        "model": "cloudflare/@cf/ibm-granite/granite-4.0-h-micro",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/ibm-granite/granite-4.0-h-micro",
-        "route": "cloudflare",
-        "canonical": "granite-4.0-h-micro",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
       }
     },
     {
@@ -6562,34 +6135,6 @@
       }
     },
     {
-      "model_name": "free/llama-3.2-11b-vision-instruct",
-      "litellm_params": {
-        "model": "cloudflare/@cf/meta/llama-3.2-11b-vision-instruct",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/meta/llama-3.2-11b-vision-instruct",
-        "route": "cloudflare",
-        "canonical": "llama-3.2-11b-vision-instruct",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/llama-3.3-70b",
       "litellm_params": {
         "model": "poe/llama-3.3-70b",
@@ -6617,34 +6162,6 @@
       }
     },
     {
-      "model_name": "free/llama-3.3-70b-instruct-fp8-fast",
-      "litellm_params": {
-        "model": "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-        "route": "cloudflare",
-        "canonical": "llama-3.3-70b-instruct-fp8-fast",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/llama-4-maverick",
       "litellm_params": {
         "model": "poe/llama-4-maverick",
@@ -6666,34 +6183,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/llama-4-scout-17b-16e-instruct",
-      "litellm_params": {
-        "model": "cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct",
-        "route": "cloudflare",
-        "canonical": "llama-4-scout-17b-16e-instruct",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -7008,34 +6497,6 @@
         "id": "free/unorouter/minicpm5-2b:free",
         "route": "unorouter",
         "canonical": "minicpm5-2b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/minimax-m2",
-      "litellm_params": {
-        "model": "openai/minimax-m2:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/minimax-m2:free",
-        "route": "unorouter",
-        "canonical": "minimax-m2",
         "access_groups": [
           "free"
         ],
@@ -7473,34 +6934,6 @@
       }
     },
     {
-      "model_name": "free/mistral-7b-instruct-v0.2-lora",
-      "litellm_params": {
-        "model": "cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora",
-        "route": "cloudflare",
-        "canonical": "mistral-7b-instruct-v0.2-lora",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/mistral-large-4",
       "litellm_params": {
         "model": "poe/mistral-large-4",
@@ -7633,34 +7066,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/mistral-small-3.1-24b-instruct",
-      "litellm_params": {
-        "model": "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
-        "route": "cloudflare",
-        "canonical": "mistral-small-3.1-24b-instruct",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -9009,34 +8414,6 @@
       }
     },
     {
-      "model_name": "free/phonellm-mini-alpha-2",
-      "litellm_params": {
-        "model": "cloudflare/@cf/daily-co/phonellm-mini-alpha-2",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/daily-co/phonellm-mini-alpha-2",
-        "route": "cloudflare",
-        "canonical": "phonellm-mini-alpha-2",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/plugsky-lite",
       "litellm_params": {
         "model": "openai/plugsky-lite",
@@ -9168,34 +8545,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/qwen2.5-coder-32b-instruct",
-      "litellm_params": {
-        "model": "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct",
-        "route": "cloudflare",
-        "canonical": "qwen2.5-coder-32b-instruct",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -9756,31 +9105,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "30 requests a minute per model; 1,000 requests a day per model; 8,000 tokens a minute per model; 200,000 tokens a day per model"
-      }
-    },
-    {
-      "model_name": "free/qwen3.8-27b",
-      "litellm_params": {
-        "model": "cloudflare/@cf/qwen/qwen3.8-27b",
-        "litellm_credential_name": "cloudflare",
-        "order": 2,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 300,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/cloudflare/@cf/qwen/qwen3.8-27b",
-        "route": "cloudflare",
-        "canonical": "qwen3.8-27b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "300 requests a minute per model"
       }
     },
     {
