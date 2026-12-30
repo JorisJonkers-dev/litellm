@@ -7742,30 +7742,6 @@
     {
       "model_name": "free/nemotron-3.5-super-vl",
       "litellm_params": {
-        "model": "openai/nvidia/nemotron-3.5-super-vl:free",
-        "litellm_credential_name": "naga",
-        "order": 6,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/naga/nvidia/nemotron-3.5-super-vl:free",
-        "route": "naga",
-        "canonical": "nemotron-3.5-super-vl",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "100 requests a day per account"
-      }
-    },
-    {
-      "model_name": "free/nemotron-3.5-super-vl",
-      "litellm_params": {
         "model": "neosantara/nemotron-3.5-super-vl-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
