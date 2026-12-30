@@ -9,7 +9,7 @@
 # LiteLLM ships one image since 1.111 (BerriAI/litellm#43332), and litellm-non_root ends at 1.110.4. The one image runs
 # as its own user (65532), which owns its app and migration paths, and HOME is /app.
 # Not 1.110.x: it loads prometheus_client before it sets PROMETHEUS_MULTIPROC_DIR, so the metrics port stays empty.
-FROM ghcr.io/berriai/litellm:1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
+FROM ghcr.io/berriai/litellm:1.116.0@sha256:3da50b8ad7c69c7188b1da1bde3c42f0b60d87abdf4d931a374e916dfc041c31
 
 COPY config/config.yaml /app/config.yaml
 # The config's `include` resolves next to it, so the generated deployments land in /app too.
