@@ -4706,6 +4706,31 @@
     {
       "model_name": "free/glyph-cluster",
       "litellm_params": {
+        "model": "openai/glyph-cluster:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/glyph-cluster:free",
+        "route": "unorouter",
+        "canonical": "glyph-cluster",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model"
+      }
+    },
+    {
+      "model_name": "free/glyph-cluster",
+      "litellm_params": {
         "model": "openai/glyph-cluster",
         "litellm_credential_name": "bazaarlink",
         "order": 6,
