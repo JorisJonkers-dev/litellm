@@ -261,6 +261,7 @@ router_settings:
     "free/deepseek-pro": "free/deepseek-v4-pro"
     "free/glm-flash": "free/glm-5.3-flash"
     "free/mistral-large": "free/mistral-large-4"
+    "free/mistral-medium": "free/mistral-medium-3.5"
     "free/gemini-flash": "free/gemini-3.8-flash"
     "free/gemini-pro": "free/gemini-3.1-pro"
     "paid/deepseek-flash": "paid/deepseek-v4.1-flash"
@@ -271,6 +272,7 @@ router_settings:
     "auto/glm": "auto/glm-5.3"
     "auto/glm-flash": "auto/glm-5.3-flash"
     "auto/mistral-large": "auto/mistral-large-4"
+    "auto/mistral-medium": "auto/mistral-medium-3.5"
     "vibe/deepseek-flash": "vibe/deepseek-v4.1-flash"
     "vibe/glm": "vibe/glm-5.3"
     "vibe/glm-flash": "vibe/glm-5.3-flash"
@@ -331,9 +333,11 @@ router_settings:
     - {"auto/glm-5.3-flash": ["paid/glm-5.3-flash"]}
     - {"auto/hy4-flash": ["paid/hy4-flash"]}
     - {"auto/minimax-m3.1-flash": ["paid/minimax-m3.1-flash"]}
+    - {"auto/ministral-3b": ["paid/ministral-3b"]}
     - {"auto/mistral-5-flash": ["paid/mistral-5-flash"]}
     - {"auto/mistral-5-nano": ["paid/mistral-5-nano"]}
     - {"auto/mistral-large-4": ["paid/mistral-large-4"]}
+    - {"auto/mistral-medium-3.5": ["paid/mistral-medium-3.5"]}
     - {"auto/mistral-small": ["paid/mistral-small"]}
     - {"auto/qwen3.8-flash": ["paid/qwen3.8-flash"]}
     - {"auto/zai-glm-5-4": ["paid/zai-glm-5-4"]}
@@ -341,6 +345,7 @@ router_settings:
     - {"auto/glm": ["paid/glm-5.3"]}
     - {"auto/glm-flash": ["paid/glm-5.3-flash"]}
     - {"auto/mistral-large": ["paid/mistral-large-4"]}
+    - {"auto/mistral-medium": ["paid/mistral-medium-3.5"]}
     - {"vibe/deepseek-v4.1-flash": ["vibe-api/deepseek-v4.1-flash"]}
     - {"vibe/glm-5": ["vibe-api/glm-5"]}
     - {"vibe/glm-5-latest-short": ["vibe-api/glm-5-latest-short"]}
