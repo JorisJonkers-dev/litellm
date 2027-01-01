@@ -5853,34 +5853,6 @@
       }
     },
     {
-      "model_name": "free/hy4.1-flash",
-      "litellm_params": {
-        "model": "openai/hy4.1-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/hy4.1-flash:free",
-        "route": "unorouter",
-        "canonical": "hy4.1-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
       "model_name": "free/inkling-2-mini",
       "litellm_params": {
         "model": "nvidia_nim/thinkingmachines/inkling-2-mini",
@@ -6396,34 +6368,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
-      }
-    },
-    {
-      "model_name": "free/manta-flash-1.0",
-      "litellm_params": {
-        "model": "openai/manta-flash-1.0:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/manta-flash-1.0:free",
-        "route": "unorouter",
-        "canonical": "manta-flash-1.0",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -9255,31 +9199,6 @@
     {
       "model_name": "free/qwen3.7-flash",
       "litellm_params": {
-        "model": "openai/qwen3.7-flash:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/qwen3.7-flash:free",
-        "route": "unorouter",
-        "canonical": "qwen3.7-flash",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/qwen3.7-flash",
-      "litellm_params": {
         "model": "openai/qwen/qwen3.7-flash:free",
         "litellm_credential_name": "bazaarlink",
         "order": 6,
@@ -9298,7 +9217,10 @@
         ],
         "free": true,
         "cost_class": "free",
-        "free_limit": "10 requests a minute per account; 60 requests a day per account (weighted units; counted as requests); 2 in flight"
+        "free_limit": "10 requests a minute per account; 60 requests a day per account (weighted units; counted as requests); 2 in flight",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
