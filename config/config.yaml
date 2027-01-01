@@ -268,7 +268,7 @@ router_settings:
     "paid/glm-flash": "paid/glm-5.3-flash"
     "paid/mistral-large": "paid/mistral-large-4"
     "auto/deepseek-flash": "auto/deepseek-v4.1-flash"
-    "auto/glm": "auto/glm-5.4"
+    "auto/glm": "auto/glm-5.3"
     "auto/glm-flash": "auto/glm-5.3-flash"
     "auto/mistral-large": "auto/mistral-large-4"
     "vibe/deepseek-flash": "vibe/deepseek-v4.1-flash"
@@ -329,7 +329,6 @@ router_settings:
     - {"auto/glm-5": ["paid/glm-5"]}
     - {"auto/glm-5.3": ["paid/glm-5.3"]}
     - {"auto/glm-5.3-flash": ["paid/glm-5.3-flash"]}
-    - {"auto/glm-5.4": ["paid/glm-5.4"]}
     - {"auto/hy4-flash": ["paid/hy4-flash"]}
     - {"auto/minimax-m3.1-flash": ["paid/minimax-m3.1-flash"]}
     - {"auto/mistral-5-flash": ["paid/mistral-5-flash"]}
@@ -339,7 +338,7 @@ router_settings:
     - {"auto/qwen3.8-flash": ["paid/qwen3.8-flash"]}
     - {"auto/zai-glm-5-4": ["paid/zai-glm-5-4"]}
     - {"auto/deepseek-flash": ["paid/deepseek-v4.1-flash"]}
-    - {"auto/glm": ["paid/glm-5.4"]}
+    - {"auto/glm": ["paid/glm-5.3"]}
     - {"auto/glm-flash": ["paid/glm-5.3-flash"]}
     - {"auto/mistral-large": ["paid/mistral-large-4"]}
     - {"vibe/deepseek-v4.1-flash": ["vibe-api/deepseek-v4.1-flash"]}
