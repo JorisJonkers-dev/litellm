@@ -554,6 +554,34 @@
       }
     },
     {
+      "model_name": "auto/ministral-3b",
+      "litellm_params": {
+        "model": "openai/ministral-3b-latest:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/ministral-3b-latest:free",
+        "route": "unorouter",
+        "canonical": "ministral-3b",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "auto/mistral-5-flash",
       "litellm_params": {
         "model": "poe/mistral-5-flash",
@@ -629,6 +657,34 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "auto/mistral-medium-3.5",
+      "litellm_params": {
+        "model": "openai/mistral-medium-3.5:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/mistral-medium-3.5:free",
+        "route": "unorouter",
+        "canonical": "mistral-medium-3.5",
+        "access_groups": [
+          "public-repo"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -1483,6 +1539,34 @@
       }
     },
     {
+      "model_name": "free/codestral",
+      "litellm_params": {
+        "model": "openai/codestral-latest:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/codestral-latest:free",
+        "route": "unorouter",
+        "canonical": "codestral",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/cohere-command-a",
       "litellm_params": {
         "model": "openai/cohere-command-a:free",
@@ -2286,34 +2370,6 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "free tier, limits not published (learned from the provider's answers)"
-      }
-    },
-    {
-      "model_name": "free/deepseek-v4-pro-0813",
-      "litellm_params": {
-        "model": "openai/deepseek-v4-pro-0813:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/deepseek-v4-pro-0813:free",
-        "route": "unorouter",
-        "canonical": "deepseek-v4-pro-0813",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model",
-        "allowed_fails_policy": {
-          "RateLimitErrorAllowedFails": 0
-        }
       }
     },
     {
@@ -6878,31 +6934,6 @@
     {
       "model_name": "free/minimax-m3",
       "litellm_params": {
-        "model": "openai/minimax-m3:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/minimax-m3:free",
-        "route": "unorouter",
-        "canonical": "minimax-m3",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/minimax-m3",
-      "litellm_params": {
         "model": "neosantara/minimax-m3-free",
         "litellm_credential_name": "neosantara",
         "order": 7,
@@ -7074,6 +7105,34 @@
       }
     },
     {
+      "model_name": "free/ministral-3b",
+      "litellm_params": {
+        "model": "openai/ministral-3b-latest:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/ministral-3b-latest:free",
+        "route": "unorouter",
+        "canonical": "ministral-3b",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
       "model_name": "free/ministral-3b-2512",
       "litellm_params": {
         "model": "openai/ministral-3b-2512:free",
@@ -7176,6 +7235,34 @@
         "free": true,
         "cost_class": "free",
         "free_limit": "500 requests a minute per account",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
+      }
+    },
+    {
+      "model_name": "free/mistral-medium-3.5",
+      "litellm_params": {
+        "model": "openai/mistral-medium-3.5:free",
+        "litellm_credential_name": "unorouter",
+        "order": 5,
+        "weight": 1,
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0,
+        "rpm": 1,
+        "timeout": 300,
+        "stream_timeout": 25
+      },
+      "model_info": {
+        "id": "free/unorouter/mistral-medium-3.5:free",
+        "route": "unorouter",
+        "canonical": "mistral-medium-3.5",
+        "access_groups": [
+          "free"
+        ],
+        "free": true,
+        "cost_class": "free",
+        "free_limit": "1 requests a minute per model",
         "allowed_fails_policy": {
           "RateLimitErrorAllowedFails": 0
         }
@@ -9296,31 +9383,6 @@
     {
       "model_name": "free/qwen3.6-35b-a3b",
       "litellm_params": {
-        "model": "openai/qwen3.6-35b-a3b:free",
-        "litellm_credential_name": "unorouter",
-        "order": 5,
-        "weight": 1,
-        "input_cost_per_token": 0,
-        "output_cost_per_token": 0,
-        "rpm": 1,
-        "timeout": 300,
-        "stream_timeout": 25
-      },
-      "model_info": {
-        "id": "free/unorouter/qwen3.6-35b-a3b:free",
-        "route": "unorouter",
-        "canonical": "qwen3.6-35b-a3b",
-        "access_groups": [
-          "free"
-        ],
-        "free": true,
-        "cost_class": "free",
-        "free_limit": "1 requests a minute per model"
-      }
-    },
-    {
-      "model_name": "free/qwen3.6-35b-a3b",
-      "litellm_params": {
         "model": "openai/qwen3-6-35b-a3b",
         "litellm_credential_name": "inferbase",
         "order": 10,
@@ -9340,7 +9402,10 @@
         "max_input_tokens": 8192,
         "free": true,
         "cost_class": "free",
-        "free_limit": "free tier, limits not published (learned from the provider's answers)"
+        "free_limit": "free tier, limits not published (learned from the provider's answers)",
+        "allowed_fails_policy": {
+          "RateLimitErrorAllowedFails": 0
+        }
       }
     },
     {
